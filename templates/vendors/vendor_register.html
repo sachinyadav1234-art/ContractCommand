@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Defense Contractor{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-building-shield text-primary me-2"></i>Register Defense Contractor (SAM.gov & CAGE Entity)</h5>
+          <a href="{% url 'vendors_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Directory</a>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Legal Corporate Entity Name</label>
+                <input type="text" name="legal_name" class="form-control" placeholder="e.g. Sentinel Aerospace Corporation" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">CAGE Code (5 Alphanumeric)</label>
+                <input type="text" name="cage_code" maxlength="10" class="form-control font-monospace" placeholder="1A2B3" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">SAM.gov UEI (12 Chars)</label>
+                <input type="text" name="uei" maxlength="12" class="form-control font-monospace" placeholder="ABC123XYZ456" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Business Socioeconomic Type</label>
+                <select name="business_type" class="form-select" required>
+                  {% for b_val, b_lbl in BusinessType.choices %}
+                  <option value="{{ b_val }}">{{ b_lbl }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Facility Security Clearance (DCSA FCL)</label>
+                <select name="facility_clearance" class="form-select" required>
+                  <option value="UNCLASSIFIED">Unclassified</option>
+                  <option value="CONFIDENTIAL">Confidential</option>
+                  <option value="SECRET" selected>Secret (FCL)</option>
+                  <option value="TOP_SECRET">Top Secret (FCL)</option>
+                  <option value="TOP_SECRET_SCI">Top Secret / SCI (FCL)</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">CMMC Cybersecurity Level</label>
+                <select name="cmmc_level" class="form-select" required>
+                  {% for c_val, c_lbl in CMMCOverallLevel.choices %}
+                  <option value="{{ c_val }}" {% if c_val == 'LEVEL_2' %}selected{% endif %}>{{ c_lbl }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Primary NAICS Codes</label>
+                <input type="text" name="naics_codes" class="form-control" value="336411, 541330, 541715" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Primary POC Name</label>
+                <input type="text" name="primary_contact_name" class="form-control" placeholder="Contact Full Name" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Primary POC Email</label>
+                <input type="email" name="primary_contact_email" class="form-control" placeholder="poc@contractor.com" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Contact Phone Number</label>
+                <input type="text" name="primary_contact_phone" class="form-control" placeholder="+1-555-019-2834" required>
+              </div>
+
+              <div class="col-md-8">
+                <label class="form-label small fw-bold">Headquarters Physical Address</label>
+                <input type="text" name="address_line1" class="form-control" placeholder="100 Defense Highway" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">City</label>
+                <input type="text" name="city" class="form-control" placeholder="Arlington" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">State / Territory</label>
+                <input type="text" name="state" class="form-control" placeholder="VA" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Postal Code</label>
+                <input type="text" name="postal_code" class="form-control" placeholder="22202" required>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Defense Capabilities & Manufacturing Statement</label>
+                <textarea name="capabilities_statement" class="form-control" rows="3" placeholder="Summary of engineering, avionics, radar fabrication, or secure software competencies..."></textarea>
+              </div>
+
+              <div class="col-12 form-check bg-light p-3 rounded border ms-2">
+                <input type="checkbox" name="is_itar_registered" class="form-check-input ms-0 me-2" id="itarCheck" checked>
+                <label class="form-check-label small" for="itarCheck">
+                  <strong>ITAR Compliance Verified:</strong> Entity is actively registered with the Directorate of Defense Trade Controls (DDTC).
+                </label>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-end">
+              <a href="{% url 'vendors_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-primary fw-semibold px-4">
+                <i class="fa-solid fa-check me-1"></i> Register Contractor
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

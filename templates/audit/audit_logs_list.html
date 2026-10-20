@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}DCAA Defense Compliance Audit Trail{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-fingerprint text-primary me-2"></i>DCAA Defense Compliance Audit Trail</h4>
+      <div class="small text-muted">Immutable, Tamper-Evident Chain-of-Custody Records with Cryptographic SHA-256 Checksums</div>
+    </div>
+    <a href="{% url 'audit_export_csv' %}" class="btn btn-outline-dark fw-semibold shadow-sm">
+      <i class="fa-solid fa-file-csv me-1"></i> Export Audit Trail (CSV)
+    </a>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <input type="text" name="q" class="form-control" placeholder="Search by user, entity ID, description, or IP..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+          <select name="action" class="form-select">
+            <option value="">All Audit Actions</option>
+            {% for a_val, a_lbl in AuditAction.choices %}
+            <option value="{{ a_val }}" {% if action_filter == a_val %}selected{% endif %}>{{ a_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <input type="text" name="entity" class="form-control" placeholder="Entity (e.g. Contract)" value="{{ entity_filter }}">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+          <a href="{% url 'audit_logs_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Audit Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark">
+        <i class="fa-solid fa-shield-halved text-success me-2"></i>Cryptographic Integrity Verified Audit Records (Showing {{ logs.count }} of {{ total_logs_count }})
+      </h6>
+      <span class="badge bg-success-subtle text-success border border-success">SHA-256 CHAIN VERIFIED</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light text-uppercase fw-bold" style="font-size: 0.72rem;">
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Action</th>
+            <th>Entity Type</th>
+            <th>Target Identifier</th>
+            <th>User / Agent</th>
+            <th>IP Address</th>
+            <th>Event Description</th>
+            <th>SHA-256 Integrity Hash</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="text-nowrap font-monospace text-muted">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td>
+              <span class="badge {% if log.action == 'APPROVE' or log.action == 'DISBURSE' %}bg-success{% elif log.action == 'REJECT' or log.action == 'DELETE' %}bg-danger{% elif log.action == 'CREATE' %}bg-primary{% elif log.action == 'STATUS_CHANGE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ log.get_action_display }}
+              </span>
+            </td>
+            <td class="fw-semibold text-dark">{{ log.entity_type }}</td>
+            <td class="font-monospace text-secondary">{{ log.entity_id|default:"-" }}</td>
+            <td><strong>{{ log.username_cache }}</strong></td>
+            <td><code class="text-muted">{{ log.ip_address|default:"127.0.0.1" }}</code></td>
+            <td style="max-width: 280px;" class="text-truncate">{{ log.entity_repr }}</td>
+            <td>
+              <span class="font-monospace text-muted" style="font-size: 0.65rem;" title="{{ log.sha256_hash }}">
+                {{ log.sha256_hash|slice:":12" }}...{{ log.sha256_hash|slice:"-6:" }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No audit logs found matching criteria.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

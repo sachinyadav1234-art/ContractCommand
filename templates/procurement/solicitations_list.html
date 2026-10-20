@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitations & RFPs{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-bullhorn text-primary me-2"></i>Defense Solicitations & RFPs</h4>
+      <div class="small text-muted">Active Competitive Solicitations, RFPs, RFQs, and Sources Sought Announcements</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <input type="text" name="q" class="form-control" placeholder="Search by solicitation #, title, or NAICS..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+          <select name="type" class="form-select">
+            <option value="">All Solicitation Types</option>
+            {% for t_val, t_lbl in SolicitationType.choices %}
+            <option value="{{ t_val }}" {% if type_filter == t_val %}selected{% endif %}>{{ t_val }} - {{ t_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for s_val, s_lbl in SolicitationStatus.choices %}
+            <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+          <a href="{% url 'solicitations_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Solicitation #</th>
+            <th>Title & Scope</th>
+            <th>Type</th>
+            <th>Set-Aside</th>
+            <th>Security Level</th>
+            <th>Closing Date (UTC)</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in solicitations %}
+          <tr>
+            <td class="fw-bold">
+              <a href="{% url 'solicitation_detail' s.pk %}" class="text-decoration-none text-dark">{{ s.solicitation_number }}</a>
+            </td>
+            <td>
+              <div class="fw-semibold text-truncate" style="max-width: 280px;">{{ s.title }}</div>
+              <div class="small text-muted">NAICS: <code>{{ s.naics_code }}</code> | Issued: {{ s.issue_date }}</div>
+            </td>
+            <td><span class="badge bg-secondary">{{ s.solicitation_type }}</span></td>
+            <td><span class="badge bg-light text-dark border">{{ s.get_set_aside_type_display }}</span></td>
+            <td>
+              <span class="badge-clearance {% if 'SECRET' in s.classification_required %}text-danger border-danger{% else %}text-success border-success{% endif %}">
+                {{ s.classification_required }}
+              </span>
+            </td>
+            <td>{{ s.closing_date|date:"Y-m-d H:i" }}</td>
+            <td>
+              <span class="badge {% if s.status == 'PUBLISHED' %}bg-success{% elif s.status == 'EVALUATION' %}bg-warning text-dark{% elif s.status == 'AWARDED' %}bg-primary{% else %}bg-secondary{% endif %}">
+                {{ s.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'solicitation_detail' s.pk %}" class="btn btn-sm btn-outline-primary px-2 py-1">
+                <i class="fa-solid fa-eye"></i> View RFP
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No solicitations found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Purchase Requisitions{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-invoice me-2 text-primary"></i>Defense Purchase Requisitions</h4>
+      <div class="small text-muted">Field Operational Needs, Purchase Requests (PRs), and Mission Hardware Requisitions</div>
+    </div>
+    {% if not user.is_vendor_rep %}
+    <a href="{% url 'requisition_create' %}" class="btn btn-primary fw-semibold shadow-sm">
+      <i class="fa-solid fa-plus me-1"></i> Draft Requisition
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <input type="text" name="q" class="form-control" placeholder="Search by Requisition #, title, unit..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+          <select name="priority" class="form-select">
+            <option value="">All Priorities</option>
+            {% for p_val, p_lbl in RequisitionPriority.choices %}
+            <option value="{{ p_val }}" {% if priority_filter == p_val %}selected{% endif %}>{{ p_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for s_val, s_lbl in RequisitionStatus.choices %}
+            <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+          <a href="{% url 'requisitions_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Requisition #</th>
+            <th>Program / Description</th>
+            <th>Department / Unit</th>
+            <th>Priority</th>
+            <th>Estimated Cost</th>
+            <th>Delivery Target</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requisitions %}
+          <tr>
+            <td class="fw-bold">
+              <a href="{% url 'requisition_detail' r.pk %}" class="text-decoration-none text-dark">{{ r.requisition_number }}</a>
+            </td>
+            <td>
+              <div class="fw-semibold text-truncate" style="max-width: 260px;">{{ r.title }}</div>
+              <div class="small text-muted">LOA: <code>{{ r.accounting_code }}</code></div>
+            </td>
+            <td><div class="small text-muted">{{ r.department_or_unit }}</div></td>
+            <td>
+              {% if r.priority == 'URGENT' %}
+              <span class="badge bg-danger">FLASH / UON</span>
+              {% elif r.priority == 'PRIORITY' %}
+              <span class="badge bg-warning text-dark">PRIORITY</span>
+              {% else %}
+              <span class="badge bg-light text-dark border">ROUTINE</span>
+              {% endif %}
+            </td>
+            <td class="fw-semibold">${{ r.estimated_cost|floatformat:2|intcomma }}</td>
+            <td>{{ r.required_delivery_date }}</td>
+            <td>
+              <span class="badge {% if r.status == 'APPROVED' %}bg-success{% elif r.status == 'PENDING_APPROVAL' %}bg-warning text-dark{% elif r.status == 'SOLICITATION_ISSUED' %}bg-primary{% else %}bg-secondary{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'requisition_detail' r.pk %}" class="btn btn-sm btn-outline-primary px-2 py-1">
+                <i class="fa-solid fa-eye"></i> View
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No purchase requisitions found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ContractCommand{% endblock %} — Defense Contract & Procurement System</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Custom Defense CSS -->
+  <link rel="stylesheet" href="{% static 'css/defense.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- TOP DEFENSE CLASSIFICATION BANNER -->
+  <div class="classification-banner">
+    <i class="fa-solid fa-shield-halved me-1"></i> {{ SECURITY_BANNER }}
+  </div>
+
+  <div class="d-flex flex-grow-1">
+    {% if user.is_authenticated %}
+    <!-- DEFENSE SIDEBAR -->
+    <nav class="defense-sidebar d-flex flex-column flex-shrink-0 p-0" style="width: 270px;">
+      <a href="{% url 'dashboard' %}" class="defense-brand">
+        <i class="fa-solid fa-jet-fighter-up text-warning"></i>
+        <span>Contract</span>Command
+      </a>
+
+      <div class="overflow-y-auto flex-grow-1 py-2">
+        <div class="sidebar-heading">Operational Command</div>
+        <a href="{% url 'dashboard' %}" class="nav-link-defense {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+        <a href="{% url 'notifications_list' %}" class="nav-link-defense {% if request.resolver_match.url_name == 'notifications_list' %}active{% endif %}">
+          <i class="fa-solid fa-bell"></i> Alerts & Notices
+          {% if unread_notifications_count > 0 %}
+          <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+
+        {% if not user.is_vendor_rep %}
+        <div class="sidebar-heading">Acquisition & Planning</div>
+        <a href="{% url 'procurement_plans' %}" class="nav-link-defense {% if 'procurement/plans' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-calendar-check"></i> Acquisition Plans
+        </a>
+        <a href="{% url 'requisitions_list' %}" class="nav-link-defense {% if 'procurement/requisitions' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-file-invoice"></i> Requisitions
+        </a>
+        {% endif %}
+        <a href="{% url 'solicitations_list' %}" class="nav-link-defense {% if 'procurement/solicitations' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-bullhorn"></i> Solicitations (RFPs)
+        </a>
+
+        <div class="sidebar-heading">Contract Lifecycle</div>
+        <a href="{% url 'contracts_list' %}" class="nav-link-defense {% if 'contracts' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-file-signature"></i> Defense Contracts
+        </a>
+        <a href="{% url 'orders_list' %}" class="nav-link-defense {% if 'orders' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-boxes-packing"></i> Purchase Orders & DD250
+        </a>
+
+        <div class="sidebar-heading">Financial Execution</div>
+        <a href="{% url 'invoices_list' %}" class="nav-link-defense {% if 'invoices' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-receipt"></i> Invoices & 3-Way Match
+        </a>
+        {% if not user.is_vendor_rep %}
+        <a href="{% url 'payments_list' %}" class="nav-link-defense {% if 'payments' in request.path and 'budget' not in request.path %}active{% endif %}">
+          <i class="fa-solid fa-money-check-dollar"></i> DFAS Disbursements
+        </a>
+        <a href="{% url 'budget_ledger' %}" class="nav-link-defense {% if 'budget' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-vault"></i> Budget Ledger
+        </a>
+        {% endif %}
+
+        <div class="sidebar-heading">Industrial Base & CPARS</div>
+        <a href="{% url 'vendors_list' %}" class="nav-link-defense {% if 'vendors' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-building-shield"></i> Defense Contractors
+        </a>
+
+        {% if not user.is_vendor_rep %}
+        <div class="sidebar-heading">Compliance & Assurance</div>
+        <a href="{% url 'approvals_list' %}" class="nav-link-defense {% if 'approvals' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-stamp"></i> Multi-Level Approvals
+        </a>
+        <a href="{% url 'audit_logs_list' %}" class="nav-link-defense {% if 'audit' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-fingerprint"></i> DCAA Audit Trail
+        </a>
+        <a href="{% url 'reports_hub' %}" class="nav-link-defense {% if 'reports/hub' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i> Reports & Analytics
+        </a>
+        {% endif %}
+
+        <div class="sidebar-heading">Developer & Integration</div>
+        <a href="/api/docs/" target="_blank" class="nav-link-defense">
+          <i class="fa-solid fa-code"></i> REST API Swagger <i class="fa-solid fa-arrow-up-right-from-square ms-auto fa-xs"></i>
+        </a>
+        <a href="/admin/" target="_blank" class="nav-link-defense">
+          <i class="fa-solid fa-gear"></i> System Admin <i class="fa-solid fa-arrow-up-right-from-square ms-auto fa-xs"></i>
+        </a>
+      </div>
+
+      <!-- User mini profile in sidebar -->
+      <div class="p-3 border-top border-secondary border-opacity-25 bg-black bg-opacity-25">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="overflow-hidden">
+            <div class="small fw-bold text-white text-truncate">{{ user.get_full_name|default:user.username }}</div>
+            <div class="badge bg-secondary text-truncate" style="font-size: 0.65rem;">{{ user.get_role_display }}</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    {% endif %}
+
+    <!-- MAIN BODY CONTENT AREA -->
+    <div class="d-flex flex-column flex-grow-1 overflow-hidden">
+      {% if user.is_authenticated %}
+      <!-- TOP NAVBAR -->
+      <header class="defense-navbar px-4 py-2 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <span class="badge border border-success text-success bg-success-subtle px-2 py-1" style="font-size: 0.75rem;">
+            <i class="fa-solid fa-circle-check text-success me-1"></i> DOD DEFENSE NETWORK ACTIVE
+          </span>
+          <span class="badge border border-warning text-dark bg-warning-subtle px-2 py-1 fw-bold" style="font-size: 0.75rem;">
+            <i class="fa-solid fa-id-badge me-1"></i> CLEARANCE: {{ user.get_clearance_level_display|upper }}
+          </span>
+          {% if user.vendor %}
+          <span class="badge border border-info text-info bg-info-subtle px-2 py-1">
+            <i class="fa-solid fa-building me-1"></i> {{ user.vendor.cage_code }} ({{ user.vendor.legal_name|truncatechars:25 }})
+          </span>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <!-- Notification Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-bell"></i>
+              {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                {{ unread_notifications_count }}
+              </span>
+              {% endif %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="width: 320px; max-height: 400px; overflow-y: auto;">
+              <li class="dropdown-header fw-bold d-flex justify-content-between align-items-center">
+                <span>Direct Tactical Alerts</span>
+                <a href="{% url 'notifications_list' %}" class="small text-decoration-none">View All</a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              {% for notif in recent_notifications %}
+              <li>
+                <a class="dropdown-item py-2" href="{% url 'notification_read' notif.pk %}">
+                  <div class="d-flex align-items-start gap-2">
+                    <i class="fa-solid fa-circle-exclamation mt-1 {% if notif.level == 'DANGER' %}text-danger{% elif notif.level == 'WARNING' %}text-warning{% else %}text-info{% endif %}"></i>
+                    <div>
+                      <div class="fw-semibold small {% if not notif.is_read %}fw-bold text-dark{% else %}text-muted{% endif %}">{{ notif.title }}</div>
+                      <div class="text-muted" style="font-size: 0.75rem;">{{ notif.message|truncatechars:70 }}</div>
+                      <div class="text-secondary" style="font-size: 0.65rem;">{{ notif.created_at|timesince }} ago</div>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              {% empty %}
+              <li class="px-3 py-2 text-muted small text-center">No recent alerts.</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <!-- User Menu -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-light border d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-user-circle fa-lg text-secondary"></i>
+              <span class="small fw-semibold">{{ user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fa-solid fa-id-card me-2 text-muted"></i> Defense Credentials</a></li>
+              <li><a class="dropdown-item" href="/api/docs/" target="_blank"><i class="fa-solid fa-book-open me-2 text-muted"></i> API Documentation</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket me-2"></i> Terminate Session</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      {% endif %}
+
+      <!-- FLASH MESSAGES -->
+      {% if messages %}
+      <div class="px-4 pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2 py-2" role="alert">
+          <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check text-success{% elif message.tags == 'error' or message.tags == 'danger' %}fa-triangle-exclamation text-danger{% else %}fa-circle-info text-info{% endif %}"></i>
+          <div>{{ message }}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- PAGE CONTENT -->
+      <main class="flex-grow-1 p-4 overflow-y-auto">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- BOTTOM DEFENSE CLASSIFICATION BANNER -->
+  <div class="classification-banner mt-auto">
+    <i class="fa-solid fa-shield-halved me-1"></i> {{ SECURITY_BANNER }}
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

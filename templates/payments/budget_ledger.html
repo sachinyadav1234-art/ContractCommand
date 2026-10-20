@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Defense Budget Ledger & Appropriations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-vault text-primary me-2"></i>Defense Budget Ledger & Fiscal Appropriations</h4>
+      <div class="small text-muted">DoD Financial Management Regulation (DoD FMR 7000.14-R) — Commitments, Obligations, and Disbursements</div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card kpi-card">
+        <div class="card-body">
+          <div class="kpi-label">Total Appropriations</div>
+          <div class="kpi-value text-dark">${{ total_appropriation|floatformat:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card">
+        <div class="card-body">
+          <div class="kpi-label">Total Committed</div>
+          <div class="kpi-value text-warning">${{ total_committed|floatformat:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card">
+        <div class="card-body">
+          <div class="kpi-label">Total Obligated</div>
+          <div class="kpi-value text-success">${{ total_obligated|floatformat:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card">
+        <div class="card-body">
+          <div class="kpi-label">Total Disbursed</div>
+          <div class="kpi-value text-primary">${{ total_disbursed|floatformat:0|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Account Code</th>
+            <th>Appropriation Title & Program</th>
+            <th>FY</th>
+            <th>Appropriated</th>
+            <th>Committed</th>
+            <th>Obligated</th>
+            <th>Disbursed</th>
+            <th>Execution Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in ledger %}
+          <tr>
+            <td class="fw-bold font-monospace text-dark">{{ b.account_code }}</td>
+            <td>
+              <div class="fw-semibold">{{ b.title }}</div>
+              <div class="small text-muted">{{ b.agency_component }}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border">FY{{ b.fiscal_year }}</span></td>
+            <td class="fw-bold">${{ b.total_appropriation|floatformat:0|intcomma }}</td>
+            <td class="text-warning fw-semibold">${{ b.committed_amount|floatformat:0|intcomma }}</td>
+            <td class="text-success fw-semibold">${{ b.obligated_amount|floatformat:0|intcomma }}</td>
+            <td class="text-primary fw-semibold">${{ b.disbursed_amount|floatformat:0|intcomma }}</td>
+            <td style="width: 150px;">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height: 6px;">
+                  <div class="progress-bar bg-primary" style="width: {{ b.execution_rate_percent }}%;"></div>
+                </div>
+                <span class="small fw-bold">{{ b.execution_rate_percent }}%</span>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No budget appropriation accounts found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

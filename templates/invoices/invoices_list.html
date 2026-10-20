@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Vendor Invoices & 3-Way Matching{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-receipt text-primary me-2"></i>Vendor Invoices & 3-Way Match Audit</h4>
+      <div class="small text-muted">Automated Reconciliation of Defense Contracts, Purchase Orders, Receiving DD250s, and Billed Invoices</div>
+    </div>
+    <a href="{% url 'invoice_create' %}" class="btn btn-primary fw-semibold shadow-sm">
+      <i class="fa-solid fa-plus me-1"></i> Submit Invoice
+    </a>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <input type="text" name="q" class="form-control" placeholder="Search by Invoice #, Contract #, CAGE, or WAWF ID..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+          <select name="status" class="form-select">
+            <option value="">All Invoice Statuses</option>
+            {% for s_val, s_lbl in InvoiceStatus.choices %}
+            <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="match_status" class="form-select">
+            <option value="">All Match Results</option>
+            {% for m_val, m_lbl in ThreeWayMatchStatus.choices %}
+            <option value="{{ m_val }}" {% if match_filter == m_val %}selected{% endif %}>{{ m_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+          <a href="{% url 'invoices_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Contract PIID</th>
+            <th>Contractor</th>
+            <th>Billed Amount</th>
+            <th>Invoice Date</th>
+            <th>Prompt Pay Due</th>
+            <th>3-Way Match Verification</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr>
+            <td class="fw-bold"><a href="{% url 'invoice_detail' inv.pk %}" class="text-decoration-none text-dark">{{ inv.invoice_number }}</a></td>
+            <td><code>{{ inv.contract.contract_number }}</code></td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ inv.vendor.cage_code }}</span>
+              <span class="small text-muted ms-1">{{ inv.vendor.legal_name|truncatechars:18 }}</span>
+            </td>
+            <td class="fw-semibold">${{ inv.amount_billed|floatformat:2|intcomma }}</td>
+            <td>{{ inv.invoice_date }}</td>
+            <td class="fw-semibold text-danger">{{ inv.due_date }}</td>
+            <td>
+              {% if inv.three_way_match_status == 'MATCHED_VALID' %}
+              <span class="badge bg-success-subtle text-success border border-success"><i class="fa-solid fa-circle-check"></i> 3-WAY MATCHED</span>
+              {% elif inv.three_way_match_status == 'VARIANCE_DETECTED' %}
+              <span class="badge bg-danger-subtle text-danger border border-danger"><i class="fa-solid fa-triangle-exclamation"></i> VARIANCE FLAGGED</span>
+              {% else %}
+              <span class="badge bg-secondary-subtle text-secondary"><i class="fa-solid fa-clock"></i> PENDING MATCH</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if inv.status == 'PAID' %}bg-success{% elif inv.status == 'APPROVED_FOR_PAYMENT' %}bg-primary{% elif inv.status == 'MATCHED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                {{ inv.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'invoice_detail' inv.pk %}" class="btn btn-sm btn-outline-primary px-2 py-1">
+                <i class="fa-solid fa-magnifying-glass-dollar"></i> Audit & Pay
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No vendor invoices found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

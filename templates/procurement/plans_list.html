@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Acquisition & Procurement Plans{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Annual Acquisition & Procurement Plans</h4>
+      <div class="small text-muted">Strategic DoD Branch Procurement Planning, Fiscal Allocations, and Quarterly Execution</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for plan in plans %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary">{{ plan.target_quarter }} (FY{{ plan.fiscal_year }})</span>
+            <span class="badge {% if plan.status == 'APPROVED' %}bg-success{% elif plan.status == 'ACTIVE' %}bg-info{% else %}bg-secondary{% endif %}">
+              {{ plan.get_status_display }}
+            </span>
+          </div>
+          <h5 class="fw-bold text-dark mb-1">{{ plan.plan_number }}</h5>
+          <div class="fw-semibold text-secondary small mb-3">{{ plan.title }}</div>
+          <div class="small text-muted mb-3 flex-grow-1">{{ plan.strategy_summary }}</div>
+
+          <div class="p-3 bg-light rounded-3 mb-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Agency / Branch:</span>
+              <span class="fw-semibold">{{ plan.agency_branch }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Estimated Budget:</span>
+              <span class="fw-bold text-dark">${{ plan.estimated_budget|floatformat:0|intcomma }}</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Approved Budget:</span>
+              <span class="fw-bold text-success">${{ plan.approved_budget|floatformat:0|intcomma }}</span>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-2">
+            <span>Requisitions: <strong>{{ plan.requisitions.count }}</strong></span>
+            <span>By: {{ plan.created_by.get_full_name|default:plan.created_by.username }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">
+      <i class="fa-solid fa-folder-open fa-3x mb-3 text-secondary"></i>
+      <div>No acquisition plans on record.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

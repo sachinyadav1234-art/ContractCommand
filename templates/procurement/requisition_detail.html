@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Requisition {{ requisition.requisition_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Dossier Header -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">{{ requisition.requisition_number }}</h3>
+            <span class="badge {% if requisition.priority == 'URGENT' %}bg-danger{% elif requisition.priority == 'PRIORITY' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ requisition.get_priority_display }}
+            </span>
+            <span class="badge {% if requisition.status == 'APPROVED' %}bg-success{% elif requisition.status == 'PENDING_APPROVAL' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ requisition.get_status_display }}
+            </span>
+          </div>
+          <div class="text-secondary fw-semibold">{{ requisition.title }}</div>
+        </div>
+
+        {% if not user.is_vendor_rep and requisition.status == 'DRAFT' %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="submit_for_approval" value="1">
+          <button type="submit" class="btn btn-success fw-semibold shadow-sm">
+            <i class="fa-solid fa-paper-plane me-1"></i> Submit for Multi-Level Command Approval
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 pt-3 border-top small">
+        <div class="col-md-3">
+          <span class="text-muted">Requesting Officer:</span>
+          <div class="fw-bold">{{ requisition.requestor.get_full_name|default:requisition.requestor.username }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Department / Command:</span>
+          <div class="fw-semibold">{{ requisition.department_or_unit }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Line of Accounting (LOA):</span>
+          <div class="fw-semibold font-monospace">{{ requisition.accounting_code }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Estimated Total Cost:</span>
+          <div class="fs-5 fw-bold text-success">${{ requisition.estimated_cost|floatformat:2|intcomma }}</div>
+        </div>
+        <div class="col-12 mt-2">
+          <span class="text-muted">Operational Need Justification:</span>
+          <div class="p-3 bg-light rounded mt-1 text-dark">{{ requisition.justification }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requisition Line Items -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white py-3 border-bottom">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list me-2 text-primary"></i>Requisition Line Items ({{ items.count }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase fw-bold">
+          <tr>
+            <th>Item #</th>
+            <th>NSN / Part #</th>
+            <th>Description & Specifications</th>
+            <th>Quantity</th>
+            <th>Est. Unit Price</th>
+            <th>Total Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-bold font-monospace">#{{ item.item_number }}</td>
+            <td><code class="text-secondary">{{ item.part_number|default:"N/A" }}</code></td>
+            <td>{{ item.description }}</td>
+            <td>{{ item.quantity }} {{ item.unit_of_measure }}</td>
+            <td>${{ item.estimated_unit_price|floatformat:2|intcomma }}</td>
+            <td class="fw-bold">${{ item.estimated_total|floatformat:2|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No line items attached.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Approval History -->
+  {% if approvals %}
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-stamp me-2 text-warning"></i>Command Authorization Workflow</h6>
+    </div>
+    <div class="p-4">
+      {% for app in approvals %}
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="fw-bold">{{ app.title }}</div>
+        <span class="badge {% if app.status == 'APPROVED' %}bg-success{% elif app.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+          {{ app.get_status_display }}
+        </span>
+      </div>
+      <div class="row g-3">
+        {% for step in app.steps.all %}
+        <div class="col-md-6">
+          <div class="p-3 border rounded-3 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold small">Step {{ step.step_number }}: {{ step.step_name }}</span>
+              <span class="badge {% if step.decision == 'APPROVED' %}bg-success{% elif step.decision == 'PENDING' %}bg-secondary{% else %}bg-danger{% endif %}">
+                {{ step.decision }}
+              </span>
+            </div>
+            <div class="small text-muted">Role Required: <code>{{ step.required_role }}</code></div>
+            {% if step.actioned_by %}
+            <div class="small text-muted">Signed By: {{ step.actioned_by.get_full_name|default:step.actioned_by.username }} ({{ step.actioned_at|date:"Y-m-d H:i" }})</div>
+            {% if step.comments %}
+            <div class="small mt-1 text-dark fst-italic">"{{ step.comments }}"</div>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

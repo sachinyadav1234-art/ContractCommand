@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Purchase Orders & Material Receiving{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-boxes-packing text-primary me-2"></i>Purchase Orders & DD Form 250 Receiving</h4>
+      <div class="small text-muted">Delivery Orders, Line Item Tracking, Material Inspections, and Acceptance Reports</div>
+    </div>
+    {% if not user.is_vendor_rep %}
+    <a href="{% url 'order_create' %}" class="btn btn-primary fw-semibold shadow-sm">
+      <i class="fa-solid fa-plus me-1"></i> Issue Purchase Order
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <input type="text" name="q" class="form-control" placeholder="Search by PO #, Contract #, or Vendor..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-4">
+          <select name="status" class="form-select">
+            <option value="">All Fulfillment Statuses</option>
+            {% for s_val, s_lbl in POStatus.choices %}
+            <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+          <a href="{% url 'orders_list' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>PO Number</th>
+            <th>Contract PIID</th>
+            <th>Vendor Entity</th>
+            <th>Issue Date</th>
+            <th>Delivery Target</th>
+            <th>Total Value</th>
+            <th>F.O.B.</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td class="fw-bold"><a href="{% url 'order_detail' o.pk %}" class="text-decoration-none text-dark">{{ o.po_number }}</a></td>
+            <td><code class="text-secondary">{{ o.contract.contract_number }}</code></td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ o.vendor.cage_code }}</span>
+              <span class="small text-muted ms-1">{{ o.vendor.legal_name|truncatechars:20 }}</span>
+            </td>
+            <td>{{ o.issue_date }}</td>
+            <td>{{ o.delivery_deadline }}</td>
+            <td class="fw-semibold">${{ o.total_amount|floatformat:2|intcomma }}</td>
+            <td><span class="badge bg-light text-dark border">{{ o.fob_point }}</span></td>
+            <td>
+              <span class="badge {% if o.status == 'FULFILLED' %}bg-success{% elif o.status == 'ISSUED' %}bg-warning text-dark{% elif o.status == 'ACKNOWLEDGED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                {{ o.get_status_display }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{% url 'order_detail' o.pk %}" class="btn btn-sm btn-outline-primary px-2 py-1">
+                <i class="fa-solid fa-eye"></i> View Order
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No purchase orders found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Purchase Order {{ order.po_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Top Header Card -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">{{ order.po_number }}</h3>
+            <span class="badge {% if order.status == 'FULFILLED' %}bg-success{% elif order.status == 'ISSUED' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <span class="badge bg-light text-dark border">F.O.B. {{ order.fob_point }}</span>
+          </div>
+          <div class="text-secondary fw-semibold">
+            Under Defense Contract: <a href="{% url 'contract_detail' order.contract.pk %}" class="fw-bold text-decoration-none">{{ order.contract.contract_number }}</a>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          {% if user.is_vendor_rep and order.status == 'ISSUED' %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="acknowledge_order" value="1">
+            <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+              <i class="fa-solid fa-check-double me-1"></i> Acknowledge Purchase Order
+            </button>
+          </form>
+          {% endif %}
+
+          {% if not user.is_vendor_rep %}
+          <a href="{% url 'receiving_report_create' order.pk %}" class="btn btn-success fw-semibold shadow-sm">
+            <i class="fa-solid fa-clipboard-check me-1"></i> File DD Form 250 Receiving Report
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 pt-3 border-top small">
+        <div class="col-md-3">
+          <span class="text-muted">Vendor:</span>
+          <div class="fw-bold text-dark">{{ order.vendor.legal_name }} [CAGE: {{ order.vendor.cage_code }}]</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Issue Date:</span>
+          <div class="fw-semibold">{{ order.issue_date }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Mandatory Delivery Deadline:</span>
+          <div class="fw-bold text-danger">{{ order.delivery_deadline }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Total Order Value:</span>
+          <div class="fs-5 fw-bold text-success">${{ order.total_amount|floatformat:2|intcomma }}</div>
+        </div>
+        <div class="col-md-6 mt-2">
+          <span class="text-muted">Ship-To Depot:</span>
+          <div class="p-2 bg-light rounded text-dark mt-1">{{ order.shipping_address }}</div>
+        </div>
+        <div class="col-md-6 mt-2">
+          <span class="text-muted">Billing DFAS Station:</span>
+          <div class="p-2 bg-light rounded text-dark mt-1">{{ order.billing_address }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Line Items Table -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white py-3 border-bottom">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list me-2 text-primary"></i>Purchase Order Line Items ({{ items.count }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase fw-bold">
+          <tr>
+            <th>Item #</th>
+            <th>Contract CLIN</th>
+            <th>Description</th>
+            <th>Qty Ordered</th>
+            <th>Qty Received</th>
+            <th>Unit Price</th>
+            <th>Total Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="font-monospace fw-bold">#{{ item.item_number }}</td>
+            <td><code>{{ item.clin.clin_number|default:"N/A" }}</code></td>
+            <td>{{ item.description }}</td>
+            <td class="fw-semibold">{{ item.quantity_ordered }}</td>
+            <td class="text-success fw-bold">{{ item.quantity_received }}</td>
+            <td>${{ item.unit_price|floatformat:2|intcomma }}</td>
+            <td class="fw-bold">${{ item.total_price|floatformat:2|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-3">No line items attached.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DD Form 250 Receiving Reports -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-shield me-2 text-success"></i>DD Form 250 Material Inspection & Receiving Reports</h6>
+      <span class="badge bg-light text-dark border">Quality Assurance & Conformance</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase fw-bold">
+          <tr>
+            <th>Report #</th>
+            <th>Inspection Location</th>
+            <th>Received Date</th>
+            <th>Qty Accepted</th>
+            <th>Qty Rejected</th>
+            <th>Conforms to Spec</th>
+            <th>QA Receiving Officer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rr in receiving_reports %}
+          <tr>
+            <td class="fw-bold font-monospace">{{ rr.report_number }}</td>
+            <td>{{ rr.inspection_location }}</td>
+            <td>{{ rr.received_date }}</td>
+            <td class="text-success fw-bold">{{ rr.quantity_accepted }}</td>
+            <td class="text-danger fw-bold">{{ rr.quantity_rejected }}</td>
+            <td>
+              {% if rr.conforms_to_spec %}
+              <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-circle-check"></i> CONFORMS (MIL-SPEC)</span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger"><i class="fa-solid fa-circle-xmark"></i> NON-CONFORMANT</span>
+              {% endif %}
+            </td>
+            <td>{{ rr.inspector_officer.get_full_name|default:rr.inspector_officer.username }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No material receiving reports filed for this order yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

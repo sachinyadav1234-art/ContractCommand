@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Top Header Card -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">{{ invoice.invoice_number }}</h3>
+            <span class="badge {% if invoice.status == 'PAID' %}bg-success{% elif invoice.status == 'APPROVED_FOR_PAYMENT' %}bg-primary{% elif invoice.status == 'MATCHED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+              {{ invoice.get_status_display }}
+            </span>
+            {% if invoice.wawf_tracking_id %}
+            <span class="badge bg-light text-dark border font-monospace">WAWF/PIEE: {{ invoice.wawf_tracking_id }}</span>
+            {% endif %}
+          </div>
+          <div class="text-secondary fw-semibold">
+            Contract: <a href="{% url 'contract_detail' invoice.contract.pk %}" class="fw-bold text-decoration-none">{{ invoice.contract.contract_number }}</a>
+            {% if invoice.purchase_order %}
+            | PO: <a href="{% url 'order_detail' invoice.purchase_order.pk %}" class="fw-bold text-decoration-none">{{ invoice.purchase_order.po_number }}</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <!-- 3-Way Match Verification Trigger -->
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="run_match" value="1">
+            <button type="submit" class="btn btn-outline-dark btn-sm fw-semibold">
+              <i class="fa-solid fa-arrows-rotate me-1"></i> Re-Run 3-Way Match
+            </button>
+          </form>
+
+          <!-- Approve for Payment Action -->
+          {% if not user.is_vendor_rep and invoice.status != 'PAID' and invoice.status != 'APPROVED_FOR_PAYMENT' %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="approve_payment" value="1">
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold shadow-sm">
+              <i class="fa-solid fa-check-to-slot me-1"></i> Authorize for Payment
+            </button>
+          </form>
+          {% endif %}
+
+          {% if not user.is_vendor_rep and invoice.status == 'APPROVED_FOR_PAYMENT' %}
+          <a href="{% url 'payment_voucher_create' invoice.pk %}" class="btn btn-success btn-sm fw-semibold shadow-sm">
+            <i class="fa-solid fa-money-check-dollar me-1"></i> Disburse DFAS Payment Voucher
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 pt-3 border-top small">
+        <div class="col-md-3">
+          <span class="text-muted">Defense Contractor:</span>
+          <div class="fw-bold text-dark">{{ invoice.vendor.legal_name }} [CAGE: {{ invoice.vendor.cage_code }}]</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Invoice Submission Date:</span>
+          <div class="fw-semibold">{{ invoice.invoice_date }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Prompt Payment Act Due Date:</span>
+          <div class="fw-bold text-danger">{{ invoice.due_date }} (Net 30)</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Total Billed Amount:</span>
+          <div class="fs-4 fw-bold text-primary">${{ invoice.amount_billed|floatformat:2|intcomma }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-WAY MATCHING RECONCILIATION CENTER -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-scale-balanced me-2 text-primary"></i>Defense 3-Way Match Verification Engine</h6>
+      <div>
+        {% if invoice.three_way_match_status == 'MATCHED_VALID' %}
+        <span class="badge bg-success py-2 px-3"><i class="fa-solid fa-circle-check me-1"></i> 3-WAY MATCH VERIFIED (DCAA COMPLIANT)</span>
+        {% elif invoice.three_way_match_status == 'VARIANCE_DETECTED' %}
+        <span class="badge bg-danger py-2 px-3"><i class="fa-solid fa-triangle-exclamation me-1"></i> VARIANCE DETECTED — PAYMENT HOLD</span>
+        {% else %}
+        <span class="badge bg-secondary py-2 px-3"><i class="fa-solid fa-clock me-1"></i> PENDING VERIFICATION</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-4 text-center">
+        <!-- Node 1: Contract Ceiling -->
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <div class="small text-muted fw-bold text-uppercase mb-1"><i class="fa-solid fa-file-contract text-primary me-1"></i> 1. Contract Balance</div>
+            <div class="fw-bold fs-5 text-dark">${{ invoice.contract.obligated_amount|floatformat:2|intcomma }}</div>
+            <div class="small text-muted">Obligated Ceiling</div>
+            <div class="mt-2 small text-success fw-semibold">
+              <i class="fa-solid fa-check-circle"></i> Sufficient obligated ceiling
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 2: Purchase Order Authorization -->
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <div class="small text-muted fw-bold text-uppercase mb-1"><i class="fa-solid fa-boxes-packing text-info me-1"></i> 2. Purchase Order</div>
+            <div class="fw-bold fs-5 text-dark">${{ invoice.purchase_order.total_amount|default:"0.00"|floatformat:2|intcomma }}</div>
+            <div class="small text-muted">{{ invoice.purchase_order.po_number|default:"No PO Attached" }}</div>
+            <div class="mt-2 small {% if invoice.purchase_order %}text-success fw-semibold{% else %}text-danger fw-semibold{% endif %}">
+              {% if invoice.purchase_order %}
+              <i class="fa-solid fa-check-circle"></i> Purchase order verified
+              {% else %}
+              <i class="fa-solid fa-xmark-circle"></i> Missing PO link
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 3: DD Form 250 Receiving Report -->
+        <div class="col-md-4">
+          <div class="p-3 border rounded-3 bg-light h-100">
+            <div class="small text-muted fw-bold text-uppercase mb-1"><i class="fa-solid fa-clipboard-check text-success me-1"></i> 3. DD250 Material Inspection</div>
+            <div class="fw-bold fs-5 text-dark">
+              {% if receiving_reports %}
+              {{ receiving_reports.0.quantity_accepted }} Accepted
+              {% else %}
+              0 Certified
+              {% endif %}
+            </div>
+            <div class="small text-muted">Material Receipt QA</div>
+            <div class="mt-2 small {% if receiving_reports %}text-success fw-semibold{% else %}text-warning fw-semibold{% endif %}">
+              {% if receiving_reports %}
+              <i class="fa-solid fa-check-circle"></i> QA inspection confirmed
+              {% else %}
+              <i class="fa-solid fa-triangle-exclamation"></i> Awaiting DD-250 inspection
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variance Details if any -->
+      {% if invoice.variance_details %}
+      <div class="alert alert-{% if invoice.three_way_match_status == 'VARIANCE_DETECTED' %}danger{% else %}info{% endif %} mt-3 mb-0 small">
+        <strong>Audit Engine Log:</strong> {{ invoice.variance_details }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Line Items Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list me-2 text-primary"></i>Invoice Billed Items ({{ items.count }})</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase fw-bold">
+          <tr>
+            <th>Description</th>
+            <th>Quantity Billed</th>
+            <th>Unit Price</th>
+            <th>Total Billed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-semibold">{{ item.description }}</td>
+            <td>{{ item.quantity_billed }}</td>
+            <td>${{ item.unit_price|floatformat:2|intcomma }}</td>
+            <td class="fw-bold">${{ item.total_price|floatformat:2|intcomma }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No line items detailed.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

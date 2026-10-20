@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Operational Command Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- DASHBOARD TOP HEADER -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark">
+        <i class="fa-solid fa-radar text-primary me-2"></i>Executive Defense Command Dashboard
+      </h4>
+      <div class="small text-muted">
+        Fiscal Year 2026 Defense Procurement & Contract Lifecycle Monitoring | DLA, NAVAIR, AFMC, ACC
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      {% if not user.is_vendor_rep %}
+      <a href="{% url 'contract_create' %}" class="btn btn-sm btn-primary fw-semibold shadow-sm">
+        <i class="fa-solid fa-plus me-1"></i> New Contract Award
+      </a>
+      <a href="{% url 'requisition_create' %}" class="btn btn-sm btn-outline-dark fw-semibold">
+        <i class="fa-solid fa-file-circle-plus me-1"></i> Draft Requisition
+      </a>
+      {% endif %}
+      <a href="{% url 'invoice_create' %}" class="btn btn-sm btn-outline-primary fw-semibold">
+        <i class="fa-solid fa-file-invoice-dollar me-1"></i> Submit Invoice
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI SUMMARY METRIC CARDS -->
+  <div class="row g-3 mb-4">
+    <!-- Total Contract Value -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="kpi-label">Total Contract Ceiling</div>
+            <div class="kpi-value text-primary">${{ total_contract_val|floatformat:0|intcomma }}</div>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-shield me-1"></i>{{ active_contracts_count }} Active Contracts</div>
+          </div>
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Obligated Funds -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="kpi-label">Legally Obligated</div>
+            <div class="kpi-value text-success">${{ total_obligated|floatformat:0|intcomma }}</div>
+            <div class="small text-muted mt-1">Committed Appropriations</div>
+          </div>
+          <div class="kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disbursed Payments -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="kpi-label">DFAS Disbursed</div>
+            <div class="kpi-value text-info">${{ total_paid|floatformat:0|intcomma }}</div>
+            <div class="small text-muted mt-1">Prompt Pay Compliant</div>
+          </div>
+          <div class="kpi-icon bg-info bg-opacity-10 text-info">
+            <i class="fa-solid fa-landmark"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Actions & Variances -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card kpi-card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <div class="kpi-label">Pending Approvals</div>
+            <div class="kpi-value text-warning">{{ pending_approvals_count }}</div>
+            <div class="small text-danger mt-1">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ variance_count }} 3-Way Match Variances
+            </div>
+          </div>
+          <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+            <i class="fa-solid fa-stamp"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="row g-4 mb-4">
+    <!-- Spend by Contract Type -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Spend by Contract Type</h6>
+          <span class="badge bg-light text-secondary border">FAR Allocation</span>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center p-3">
+          <div style="width: 100%; max-height: 260px;">
+            <canvas id="contractTypeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Obligation vs Disbursed -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-column me-2 text-success"></i>Ceiling vs. Obligated vs. Paid</h6>
+          <span class="badge bg-light text-secondary border">Financial Burn Rate</span>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center p-3">
+          <div style="width: 100%; max-height: 260px;">
+            <canvas id="financialChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Small Business & Set-Aside Quotas -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-simple me-2 text-warning"></i>Industrial Base Set-Asides</h6>
+          <span class="badge bg-light text-secondary border">SBA Quotas</span>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center p-3">
+          <div style="width: 100%; max-height: 260px;">
+            <canvas id="setAsideChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PENDING APPROVALS QUEUE & OPERATIONAL NEEDS -->
+  <div class="row g-4 mb-4">
+    <!-- Pending Approvals -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="fa-solid fa-clipboard-check me-2 text-warning"></i>Pending Authorizations & Signatures
+          </h6>
+          <a href="{% url 'approvals_list' %}" class="small text-decoration-none">View All Queue</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Entity Identifier</th>
+                <th>Type</th>
+                <th>Step</th>
+                <th>Urgency</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in pending_approvals_list %}
+              <tr>
+                <td class="fw-bold text-dark">{{ app.entity_identifier }}</td>
+                <td><span class="badge bg-secondary">{{ app.get_entity_type_display }}</span></td>
+                <td>Stage {{ app.current_step }}/{{ app.total_steps }}</td>
+                <td>
+                  {% if app.urgency == 'URGENT' %}
+                  <span class="badge bg-danger">FLASH / URGENT</span>
+                  {% elif app.urgency == 'PRIORITY' %}
+                  <span class="badge bg-warning text-dark">PRIORITY</span>
+                  {% else %}
+                  <span class="badge bg-light text-dark border">ROUTINE</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form method="post" action="{% url 'approval_action' app.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-xs btn-sm btn-success px-2 py-1" style="font-size: 0.72rem;">
+                      <i class="fa-solid fa-check"></i> Sign / Approve
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  <i class="fa-solid fa-check-double text-success fa-2x mb-2 d-block"></i>
+                  No pending authorizations currently waiting for your role.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- High Priority Requisitions -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i>Urgent Mission Operational Needs (UON)
+          </h6>
+          <a href="{% url 'requisitions_list' %}" class="small text-decoration-none">All Requisitions</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Requisition #</th>
+                <th>Program / Title</th>
+                <th>Estimated Cost</th>
+                <th>Required Delivery</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in priority_requisitions %}
+              <tr>
+                <td><a href="{% url 'requisition_detail' req.pk %}" class="fw-bold text-decoration-none">{{ req.requisition_number }}</a></td>
+                <td class="text-truncate" style="max-width: 180px;">{{ req.title }}</td>
+                <td class="fw-semibold">${{ req.estimated_cost|floatformat:0|intcomma }}</td>
+                <td>{{ req.required_delivery_date|date:"Y-m-d" }}</td>
+                <td>
+                  <span class="badge bg-danger-subtle text-danger">{{ req.get_priority_display }}</span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">No critical operational needs flagged.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE CONTRACTS & INVOICE TRACKING -->
+  <div class="row g-4">
+    <!-- Recent Contracts -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-contract me-2 text-primary"></i>Active Defense Contracts</h6>
+          <a href="{% url 'contracts_list' %}" class="small text-decoration-none">View All Contracts</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-defense mb-0">
+            <thead>
+              <tr>
+                <th>PIID / Contract #</th>
+                <th>Prime Vendor</th>
+                <th>Type</th>
+                <th>Total Value</th>
+                <th>Burn Rate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in recent_contracts %}
+              <tr>
+                <td>
+                  <a href="{% url 'contract_detail' c.pk %}" class="fw-bold text-decoration-none text-dark">
+                    {{ c.contract_number }}
+                  </a>
+                  <div class="small text-muted">{{ c.title|truncatechars:35 }}</div>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">{{ c.vendor.cage_code }}</span>
+                  <div class="small text-muted">{{ c.vendor.legal_name|truncatechars:22 }}</div>
+                </td>
+                <td><span class="badge bg-secondary">{{ c.contract_type }}</span></td>
+                <td class="fw-semibold">${{ c.total_contract_value|floatformat:0|intcomma }}</td>
+                <td style="width: 120px;">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 6px;">
+                      <div class="progress-bar bg-success" style="width: {{ c.burn_rate_percent }}%;"></div>
+                    </div>
+                    <span class="small fw-semibold" style="font-size: 0.72rem;">{{ c.burn_rate_percent }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge {% if c.status == 'ACTIVE' %}bg-success{% elif c.status == 'UNDER_REVIEW' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ c.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Invoices & 3-Way Match -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-receipt me-2 text-info"></i>Invoices & 3-Way Match</h6>
+          <a href="{% url 'invoices_list' %}" class="small text-decoration-none">All Invoices</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-defense mb-0">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Billed</th>
+                <th>3-Way Match</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inv in recent_invoices %}
+              <tr>
+                <td>
+                  <a href="{% url 'invoice_detail' inv.pk %}" class="fw-bold text-decoration-none">
+                    {{ inv.invoice_number }}
+                  </a>
+                  <div class="small text-muted">{{ inv.vendor.cage_code }}</div>
+                </td>
+                <td class="fw-semibold">${{ inv.amount_billed|floatformat:0|intcomma }}</td>
+                <td>
+                  {% if inv.three_way_match_status == 'MATCHED_VALID' %}
+                  <span class="badge bg-success-subtle text-success border border-success"><i class="fa-solid fa-circle-check"></i> MATCHED</span>
+                  {% elif inv.three_way_match_status == 'VARIANCE_DETECTED' %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger"><i class="fa-solid fa-triangle-exclamation"></i> VARIANCE</span>
+                  {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary"><i class="fa-solid fa-clock"></i> PENDING</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge {% if inv.status == 'PAID' %}bg-success{% elif inv.status == 'APPROVED_FOR_PAYMENT' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    {{ inv.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">No recent invoices logged.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Chart 1: Contract Type Distribution
+  const typeLabels = {{ chart_contract_type_labels|safe }};
+  const typeValues = {{ chart_contract_type_values|safe }};
+  new Chart(document.getElementById('contractTypeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: typeLabels,
+      datasets: [{
+        data: typeValues,
+        backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#ec4899'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+      }
+    }
+  });
+
+  // Chart 2: Financial Obligations vs Disbursements
+  const finLabels = {{ chart_financial_labels|safe }};
+  const finValues = {{ chart_financial_values|safe }};
+  new Chart(document.getElementById('financialChart'), {
+    type: 'bar',
+    data: {
+      labels: finLabels,
+      datasets: [{
+        label: 'USD ($)',
+        data: finValues,
+        backgroundColor: ['#3b82f6', '#10b981', '#06b6d4'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { ticks: { callback: v => '$' + (v >= 1e6 ? (v/1e6).toFixed(1) + 'M' : (v/1e3).toFixed(0) + 'K') } }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+
+  // Chart 3: Small Business & Set-Aside Quotas
+  const setLabels = {{ chart_set_aside_labels|safe }};
+  const setValues = {{ chart_set_aside_values|safe }};
+  new Chart(document.getElementById('setAsideChart'), {
+    type: 'polarArea',
+    data: {
+      labels: setLabels,
+      datasets: [{
+        data: setValues,
+        backgroundColor: ['#f59e0b', '#10b981', '#0284c7', '#8b5cf6', '#ef4444', '#14b8a6'],
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } }
+      }
+    }
+  });
+</script>
+{% endblock %}

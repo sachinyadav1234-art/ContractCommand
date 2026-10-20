@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ vendor.legal_name }} [CAGE: {{ vendor.cage_code }}]{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Vendor Header Dossier -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">{{ vendor.legal_name }}</h3>
+            <span class="badge bg-dark font-monospace">CAGE: {{ vendor.cage_code }}</span>
+            <span class="badge {% if vendor.status == 'ACTIVE_CLEARED' %}bg-success{% elif vendor.status == 'DEBARRED' %}bg-danger{% else %}bg-secondary{% endif %}">
+              {{ vendor.get_status_display }}
+            </span>
+            <span class="badge-clearance {% if 'SECRET' in vendor.facility_clearance %}text-danger border-danger{% else %}text-success border-success{% endif %}">
+              FCL: {{ vendor.facility_clearance }}
+            </span>
+          </div>
+          <div class="text-secondary fw-semibold">
+            {{ vendor.get_business_type_display }} | SAM.gov UEI: <span class="font-monospace text-dark">{{ vendor.uei }}</span>
+          </div>
+        </div>
+
+        {% if not user.is_vendor_rep %}
+        <div>
+          <a href="{% url 'vendor_evaluation_create' vendor.pk %}" class="btn btn-warning fw-semibold shadow-sm text-dark">
+            <i class="fa-solid fa-star me-1"></i> Conduct CPARS Evaluation
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 pt-3 border-top small">
+        <div class="col-md-3">
+          <span class="text-muted">Cybersecurity Certification:</span>
+          <div class="fw-bold text-dark">{{ vendor.get_cmmc_level_display }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">ITAR Registration:</span>
+          <div class="fw-bold {% if vendor.is_itar_registered %}text-success{% else %}text-danger{% endif %}">
+            {% if vendor.is_itar_registered %}<i class="fa-solid fa-circle-check"></i> REGISTERED (DDTC){% else %}NOT REGISTERED{% endif %}
+          </div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Primary Point of Contact:</span>
+          <div class="fw-semibold">{{ vendor.primary_contact_name }} ({{ vendor.primary_contact_email }})</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Average CPARS Score:</span>
+          <div class="fs-5 fw-bold text-warning">
+            <i class="fa-solid fa-star"></i> {{ avg_cpars|default:"N/A" }} / 5.00
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white border-bottom p-0">
+      <ul class="nav nav-tabs border-0 px-3" id="vendorTabs" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active py-3 fw-semibold" data-bs-toggle="tab" data-bs-target="#cpars-tab">
+            <i class="fa-solid fa-star me-1 text-warning"></i> CPARS Evaluations ({{ evaluations.count }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 fw-semibold" data-bs-toggle="tab" data-bs-target="#contracts-tab">
+            <i class="fa-solid fa-file-contract me-1 text-primary"></i> Awarded Contracts ({{ contracts.count }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 fw-semibold" data-bs-toggle="tab" data-bs-target="#docs-tab">
+            <i class="fa-solid fa-shield-halved me-1 text-success"></i> Accreditations & Documents ({{ documents.count }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link py-3 fw-semibold" data-bs-toggle="tab" data-bs-target="#capabilities-tab">
+            <i class="fa-solid fa-wrench me-1 text-secondary"></i> Capabilities Statement
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body p-4 tab-content">
+      <!-- CPARS Tab -->
+      <div class="tab-pane fade show active" id="cpars-tab">
+        {% for e in evaluations %}
+        <div class="border rounded-3 p-3 mb-3 bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <span class="fw-bold text-dark">Period: {{ e.evaluation_period_start }} to {{ e.evaluation_period_end }}</span>
+              {% if e.contract %}<span class="badge bg-secondary ms-2">{{ e.contract.contract_number }}</span>{% endif %}
+            </div>
+            <div class="fs-6 fw-bold text-warning">
+              Overall Score: <span class="badge bg-warning text-dark">{{ e.overall_score }} / 5.00</span>
+            </div>
+          </div>
+          <div class="row g-2 text-center small mb-3">
+            <div class="col-md-2 p-2 bg-white rounded border">Quality: <strong>{{ e.quality_rating }}/5</strong></div>
+            <div class="col-md-2 p-2 bg-white rounded border">Schedule: <strong>{{ e.schedule_rating }}/5</strong></div>
+            <div class="col-md-2 p-2 bg-white rounded border">Cost Control: <strong>{{ e.cost_control_rating }}/5</strong></div>
+            <div class="col-md-3 p-2 bg-white rounded border">Management: <strong>{{ e.management_rating }}/5</strong></div>
+            <div class="col-md-3 p-2 bg-white rounded border">Reg Compliance: <strong>{{ e.regulatory_compliance_rating }}/5</strong></div>
+          </div>
+          <div class="small text-dark p-2 bg-white rounded border">
+            <strong>Evaluator Assessment Narrative:</strong> {{ e.evaluator_notes }}
+          </div>
+          <div class="small text-muted mt-2 text-end">
+            Evaluated by: {{ e.evaluator.get_full_name|default:e.evaluator.username }} on {{ e.created_at|date:"Y-m-d" }}
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">No CPARS evaluations on record for this defense contractor.</div>
+        {% endfor %}
+      </div>
+
+      <!-- Contracts Tab -->
+      <div class="tab-pane fade" id="contracts-tab">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase fw-bold">
+              <tr>
+                <th>Contract #</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Ceiling Value</th>
+                <th>Obligated</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in contracts %}
+              <tr>
+                <td class="fw-bold"><a href="{% url 'contract_detail' c.pk %}" class="text-decoration-none">{{ c.contract_number }}</a></td>
+                <td>{{ c.title }}</td>
+                <td><span class="badge bg-secondary">{{ c.contract_type }}</span></td>
+                <td class="fw-semibold">${{ c.total_contract_value|floatformat:0|intcomma }}</td>
+                <td class="text-success fw-semibold">${{ c.obligated_amount|floatformat:0|intcomma }}</td>
+                <td><span class="badge bg-success">{{ c.get_status_display }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No defense contracts awarded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Accreditations & Documents Tab -->
+      <div class="tab-pane fade" id="docs-tab">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light small text-uppercase fw-bold">
+              <tr>
+                <th>Document Title</th>
+                <th>Type</th>
+                <th>Expiration Date</th>
+                <th>Verified Status</th>
+                <th>Date Uploaded</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doc in documents %}
+              <tr>
+                <td class="fw-bold">{{ doc.title }}</td>
+                <td><span class="badge bg-secondary">{{ doc.get_doc_type_display }}</span></td>
+                <td>{{ doc.expiration_date|default:"Permanent / Active" }}</td>
+                <td>
+                  {% if doc.is_verified %}
+                  <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-check"></i> DCSA VERIFIED</span>
+                  {% else %}
+                  <span class="badge bg-warning-subtle text-warning">PENDING REVIEW</span>
+                  {% endif %}
+                </td>
+                <td>{{ doc.uploaded_at|date:"Y-m-d" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No compliance documents uploaded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Capabilities Statement -->
+      <div class="tab-pane fade" id="capabilities-tab">
+        <div class="p-3 bg-light rounded text-dark" style="white-space: pre-wrap; line-height: 1.6;">
+          {{ vendor.capabilities_statement|default:"Specialized aerospace, advanced radar, C4ISR systems engineering, secure communication payloads, and tactical electronic warfare solutions." }}
+        </div>
+        <div class="mt-3">
+          <strong>NAICS Codes:</strong> <code>{{ vendor.naics_codes }}</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

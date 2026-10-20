@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Multi-Level Command Approvals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-stamp text-primary me-2"></i>Multi-Level Command Approvals Workflow</h4>
+      <div class="small text-muted">Dual-Control and Role-Based Acquisition Authorizations, Contracting Warrant Approvals, and Fund Certifications</div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-3">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+          <select name="status" class="form-select">
+            <option value="">All Approval Workflow States</option>
+            {% for s_val, s_lbl in ApprovalStatus.choices %}
+            <option value="{{ s_val }}" {% if status_filter == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter Workflows</button>
+        </div>
+        <div class="col-md-3">
+          <a href="{% url 'approvals_list' %}" class="btn btn-outline-secondary w-100"><i class="fa-solid fa-rotate-left me-1"></i> Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for app in approvals %}
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <div>
+            <span class="badge bg-secondary me-1">{{ app.get_entity_type_display }}</span>
+            <strong class="font-monospace text-dark">{{ app.entity_identifier }}</strong>
+          </div>
+          <span class="badge {% if app.status == 'APPROVED' %}bg-success{% elif app.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ app.get_status_display }}
+          </span>
+        </div>
+        <div class="card-body p-4 d-flex flex-column">
+          <h6 class="fw-bold text-dark mb-1">{{ app.title }}</h6>
+          <div class="small text-muted mb-3">Initiated by: <strong>{{ app.requested_by.get_full_name|default:app.requested_by.username }}</strong> on {{ app.created_at|date:"Y-m-d H:i" }}</div>
+
+          <!-- Multi-Step Progress Tracker -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Workflow Progress: Step {{ app.current_step }} of {{ app.total_steps }}</span>
+              <span class="fw-semibold">{{ app.urgency }} Urgency</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar {% if app.status == 'APPROVED' %}bg-success{% elif app.status == 'REJECTED' %}bg-danger{% else %}bg-warning{% endif %}"
+                   style="width: {% widthratio app.current_step app.total_steps 100 %}%;"></div>
+            </div>
+          </div>
+
+          <!-- Steps Detail List -->
+          <div class="flex-grow-1 mb-3">
+            {% for step in app.steps.all %}
+            <div class="p-2 mb-2 rounded border small {% if step.step_number == app.current_step and app.status == 'PENDING' %}border-warning bg-warning bg-opacity-10{% elif step.decision == 'APPROVED' %}border-success bg-success bg-opacity-10{% else %}bg-light{% endif %}">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Step {{ step.step_number }}: {{ step.step_name }}</span>
+                <span class="badge {% if step.decision == 'APPROVED' %}bg-success{% elif step.decision == 'PENDING' %}bg-secondary{% else %}bg-danger{% endif %}">
+                  {{ step.decision }}
+                </span>
+              </div>
+              <div class="text-muted" style="font-size: 0.75rem;">Required Role: <code>{{ step.required_role }}</code></div>
+              {% if step.actioned_by %}
+              <div class="text-muted" style="font-size: 0.75rem;">Actioned by: {{ step.actioned_by.username }} at {{ step.actioned_at|date:"Y-m-d H:i" }}</div>
+              {% if step.comments %}<div class="fst-italic text-dark mt-1">"{{ step.comments }}"</div>{% endif %}
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Authorization Action Form (If Pending) -->
+          {% if app.status == 'PENDING' and not user.is_vendor_rep %}
+          <div class="border-top pt-3">
+            <form method="post" action="{% url 'approval_action' app.pk %}">
+              {% csrf_token %}
+              <div class="mb-2">
+                <input type="text" name="comments" class="form-control form-control-sm" placeholder="Optional comments or warrant notes...">
+              </div>
+              <div class="d-flex gap-2">
+                <button type="submit" name="action" value="approve" class="btn btn-sm btn-success fw-semibold flex-grow-1">
+                  <i class="fa-solid fa-check me-1"></i> Approve Current Step
+                </button>
+                <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger fw-semibold">
+                  <i class="fa-solid fa-xmark me-1"></i> Reject
+                </button>
+              </div>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">
+      <i class="fa-solid fa-check-double fa-3x mb-3 text-secondary"></i>
+      <div>No approval workflows matching query.</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

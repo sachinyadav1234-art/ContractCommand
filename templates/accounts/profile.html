@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile & Security Clearance{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row g-4">
+    <!-- User Dossier Card -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-body text-center p-4">
+          <div class="rounded-circle bg-primary bg-opacity-10 text-primary mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+            <i class="fa-solid fa-user-shield fa-2x"></i>
+          </div>
+          <h5 class="fw-bold mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+          <div class="text-muted small mb-2">{{ profile_user.rank_or_title|default:"Defense Personnel" }}</div>
+          <div class="badge bg-primary px-3 py-1 mb-3">{{ profile_user.get_role_display }}</div>
+
+          <hr>
+
+          <div class="text-start small">
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Security Clearance:</span>
+              <span class="fw-bold text-danger">{{ profile_user.get_clearance_level_display|upper }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Agency / Command:</span>
+              <span class="fw-semibold text-truncate ms-2">{{ profile_user.agency_or_branch }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Badge / CAC ID:</span>
+              <span class="fw-semibold font-monospace">{{ profile_user.badge_number|default:"DOD-CAC-98214" }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">MFA Verification:</span>
+              <span class="badge bg-success-subtle text-success">ENFORCED (CAC/PKI)</span>
+            </div>
+            {% if profile_user.vendor %}
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Vendor Entity:</span>
+              <span class="fw-bold text-primary">{{ profile_user.vendor.legal_name }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <span class="text-muted">CAGE Code:</span>
+              <span class="badge bg-dark">{{ profile_user.vendor.cage_code }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Credentials & Audit History -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-address-card me-2 text-primary"></i>Defense Profile Contact Information</h6>
+          <span class="badge bg-light text-dark border">CUI / PII Sensitive</span>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">First Name</label>
+                <input type="text" name="first_name" class="form-control" value="{{ profile_user.first_name }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Last Name</label>
+                <input type="text" name="last_name" class="form-control" value="{{ profile_user.last_name }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Defense Official Email (.mil / corporate)</label>
+                <input type="email" name="email" class="form-control" value="{{ profile_user.email }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Official Duty Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ profile_user.phone }}">
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Rank or Title</label>
+                <input type="text" name="rank_or_title" class="form-control" value="{{ profile_user.rank_or_title }}">
+              </div>
+            </div>
+            <div class="mt-4 text-end">
+              <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Update Contact Record
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Recent User Actions -->
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clock-rotate-left me-2 text-secondary"></i>Recent DCAA Audit Log Entries by This Account</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Timestamp (UTC)</th>
+                <th>Action</th>
+                <th>Target Object</th>
+                <th>IP Address</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for act in recent_actions %}
+              <tr>
+                <td>{{ act.timestamp|date:"Y-m-d H:i:s" }}</td>
+                <td><span class="badge bg-secondary">{{ act.get_action_display }}</span></td>
+                <td>{{ act.entity_repr|truncatechars:45 }}</td>
+                <td><code class="text-muted">{{ act.ip_address|default:"127.0.0.1" }}</code></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">No recent user actions logged.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

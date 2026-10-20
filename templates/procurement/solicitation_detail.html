@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Solicitation {{ solicitation.solicitation_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <!-- Top Header -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h3 class="fw-bold mb-0 text-dark">{{ solicitation.solicitation_number }}</h3>
+            <span class="badge bg-primary">{{ solicitation.get_solicitation_type_display }}</span>
+            <span class="badge {% if solicitation.status == 'PUBLISHED' %}bg-success{% elif solicitation.status == 'EVALUATION' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+              {{ solicitation.get_status_display }}
+            </span>
+            <span class="badge-clearance {% if 'SECRET' in solicitation.classification_required %}text-danger border-danger{% else %}text-success border-success{% endif %}">
+              CLEARANCE: {{ solicitation.classification_required }}
+            </span>
+          </div>
+          <div class="text-secondary fw-semibold">{{ solicitation.title }}</div>
+        </div>
+
+        {% if user.is_vendor_rep and solicitation.status == 'PUBLISHED' %}
+        <a href="{% url 'submit_bid_proposal' solicitation.pk %}" class="btn btn-primary fw-semibold shadow-sm">
+          <i class="fa-solid fa-file-arrow-up me-1"></i> Submit Vendor Bid Proposal
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 pt-3 border-top small">
+        <div class="col-md-3">
+          <span class="text-muted">Set-Aside Designation:</span>
+          <div class="fw-bold text-dark">{{ solicitation.get_set_aside_type_display }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Primary NAICS Code:</span>
+          <div class="fw-semibold"><code>{{ solicitation.naics_code }}</code></div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Issue Date:</span>
+          <div class="fw-semibold">{{ solicitation.issue_date }}</div>
+        </div>
+        <div class="col-md-3">
+          <span class="text-muted">Closing Submission Date:</span>
+          <div class="fw-bold text-danger">{{ solicitation.closing_date|date:"Y-m-d H:i" }} UTC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Statement of Work -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-lines me-2 text-primary"></i>Statement of Work (SOW / PWS)</h6>
+        </div>
+        <div class="card-body p-4 small text-dark" style="white-space: pre-wrap; line-height: 1.6;">{{ solicitation.statement_of_work }}</div>
+      </div>
+    </div>
+
+    <!-- Section M Evaluation Factors -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-3 h-100">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-scale-balanced me-2 text-warning"></i>Section M — Evaluation Factors for Award</h6>
+        </div>
+        <div class="card-body p-4 small text-dark" style="white-space: pre-wrap; line-height: 1.6;">{{ solicitation.evaluation_criteria }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proposals Submitted -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-signature me-2 text-success"></i>Submitted Offeror Proposals ({{ proposals.count }})</h6>
+      <span class="badge bg-light text-dark border">Source Selection Sensitive</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small text-uppercase fw-bold">
+          <tr>
+            <th>Offeror / Vendor</th>
+            <th>Proposal Ref</th>
+            <th>Proposed Amount</th>
+            <th>FAR/DFARS Certified</th>
+            <th>Tech Score</th>
+            <th>Past Perf</th>
+            <th>Overall Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in proposals %}
+          <tr>
+            <td class="fw-bold">
+              {{ p.vendor.legal_name }}
+              <div class="small text-muted font-monospace">CAGE: {{ p.vendor.cage_code }}</div>
+            </td>
+            <td><code class="text-secondary">{{ p.proposal_reference }}</code></td>
+            <td class="fw-semibold">${{ p.proposed_amount|floatformat:2|intcomma }}</td>
+            <td>
+              {% if p.compliance_certification %}
+              <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-check"></i> CERTIFIED</span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger">NON-COMPLIANT</span>
+              {% endif %}
+            </td>
+            <td>{{ p.technical_score|default:"In Evaluation" }}</td>
+            <td>{{ p.past_performance_score|default:"In Evaluation" }}</td>
+            <td class="fw-bold text-primary">{{ p.total_evaluation_score|default:"Pending" }}</td>
+            <td>
+              <span class="badge {% if p.status == 'SELECTED_FOR_AWARD' %}bg-success{% elif p.status == 'SHORTLISTED' %}bg-info{% else %}bg-secondary{% endif %}">
+                {{ p.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-3">No offeror proposals submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

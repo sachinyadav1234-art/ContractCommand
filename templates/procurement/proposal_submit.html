@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Proposal — {{ solicitation.solicitation_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-arrow-up text-primary me-2"></i>Submit Defense Bid Proposal</h5>
+          <a href="{% url 'solicitation_detail' solicitation.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to RFP</a>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-info py-2 small mb-4">
+            Submitting offeror response to: <strong>{{ solicitation.solicitation_number }} — {{ solicitation.title }}</strong><br>
+            Offeror Entity: <strong>{{ user.vendor.legal_name }} (CAGE: {{ user.vendor.cage_code }})</strong>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Vendor Proposal Reference ID</label>
+              <input type="text" name="proposal_reference" class="form-control" placeholder="e.g. APEX-PR-2026-991" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Proposed Firm-Fixed / Total Cost Amount ($ USD)</label>
+              <input type="number" step="0.01" name="proposed_amount" class="form-control" placeholder="12500000.00" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Executive Technical Summary & Approach</label>
+              <textarea name="technical_proposal_summary" class="form-control" rows="5" placeholder="Detail hardware architecture, systems engineering plan, delivery schedule milestones, and quality assurance framework..." required></textarea>
+            </div>
+
+            <div class="mb-4 form-check bg-light p-3 rounded border">
+              <input type="checkbox" name="compliance_certification" class="form-check-input ms-0 me-2" id="complianceCheck" checked required>
+              <label class="form-check-label small" for="complianceCheck">
+                <strong>Mandatory Defense Offeror Certification:</strong> I hereby certify under penalty of perjury (18 U.S.C. § 1001) that this proposal complies with all Section 889 prohibitions, FAR 52.204-21, DFARS cybersecurity mandates, and that this firm is not debarred or suspended from federal contracting.
+              </label>
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary fw-semibold px-4">
+                <i class="fa-solid fa-paper-plane me-1"></i> Formally Transmit Offer to Contracting Officer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

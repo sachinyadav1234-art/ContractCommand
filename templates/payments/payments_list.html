@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}DFAS Disbursements & Payment Vouchers{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-money-check-dollar text-primary me-2"></i>DFAS Disbursements & Payment Vouchers</h4>
+      <div class="small text-muted">Defense Finance and Accounting Service (DFAS) Payment Vouchers, ACH Traces, and Disbursal Tracking</div>
+    </div>
+  </div>
+
+  <!-- Approved Invoices Pending Voucher Disbursal (Finance Officers Only) -->
+  {% if approved_invoices %}
+  <div class="card shadow-sm border-0 rounded-3 mb-4 border-start border-4 border-success">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark">
+        <i class="fa-solid fa-circle-check text-success me-2"></i>Approved Invoices Ready for Disbursal ({{ approved_invoices.count }})
+      </h6>
+      <span class="badge bg-success-subtle text-success">3-Way Match Verified</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th>Invoice #</th>
+            <th>Contract PIID</th>
+            <th>Contractor</th>
+            <th>Approved Amount</th>
+            <th>Due Date</th>
+            <th class="text-end">Disbursement Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in approved_invoices %}
+          <tr>
+            <td class="fw-bold">{{ inv.invoice_number }}</td>
+            <td><code>{{ inv.contract.contract_number }}</code></td>
+            <td>{{ inv.vendor.legal_name }} [{{ inv.vendor.cage_code }}]</td>
+            <td class="fw-bold text-success">${{ inv.amount_billed|floatformat:2|intcomma }}</td>
+            <td>{{ inv.due_date }}</td>
+            <td class="text-end">
+              <a href="{% url 'payment_voucher_create' inv.pk %}" class="btn btn-sm btn-success px-3 py-1 fw-semibold">
+                <i class="fa-solid fa-paper-plane me-1"></i> Issue Payment Voucher
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Disbursed Payment Vouchers Table -->
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Executed DFAS Disbursements Ledger</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Voucher #</th>
+            <th>Invoice #</th>
+            <th>Contract PIID</th>
+            <th>Contractor</th>
+            <th>Disbursed Amount</th>
+            <th>Payment Date</th>
+            <th>Method</th>
+            <th>Trace / Reference ID</th>
+            <th>DSSN</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vouchers %}
+          <tr>
+            <td class="fw-bold font-monospace">{{ v.voucher_number }}</td>
+            <td>{{ v.invoice.invoice_number }}</td>
+            <td><code>{{ v.invoice.contract.contract_number }}</code></td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ v.invoice.vendor.cage_code }}</span>
+              <span class="small text-muted ms-1">{{ v.invoice.vendor.legal_name|truncatechars:18 }}</span>
+            </td>
+            <td class="fw-bold text-primary">${{ v.amount|floatformat:2|intcomma }}</td>
+            <td>{{ v.payment_date }}</td>
+            <td><span class="badge bg-secondary">{{ v.get_payment_method_display }}</span></td>
+            <td><code class="small text-dark">{{ v.trace_number|default:"N/A" }}</code></td>
+            <td><span class="badge bg-light text-dark border">{{ v.disbursing_station_symbol }}</span></td>
+            <td>
+              <span class="badge {% if v.status == 'DISBURSED' %}bg-success{% elif v.status == 'PROCESSING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ v.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted py-4">No disbursements executed yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

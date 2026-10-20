@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Tactical Alerts & Notifications{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-bell text-primary me-2"></i>Tactical Alerts & System Notifications</h4>
+      <div class="small text-muted">Direct Operational Notifications, Workflow Alerts, and Compliance Reminders</div>
+    </div>
+    {% if notifications %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="mark_all_read" value="1" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-check-double me-1"></i> Mark All as Read
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="list-group list-group-flush">
+      {% for notif in notifications %}
+      <a href="{% url 'notification_read' notif.pk %}" class="list-group-item list-group-item-action p-3 d-flex align-items-start gap-3 {% if not notif.is_read %}bg-light border-start border-4 border-primary{% endif %}">
+        <div class="fs-4 mt-1">
+          {% if notif.level == 'DANGER' %}
+          <i class="fa-solid fa-circle-exclamation text-danger"></i>
+          {% elif notif.level == 'WARNING' %}
+          <i class="fa-solid fa-triangle-exclamation text-warning"></i>
+          {% elif notif.level == 'SUCCESS' %}
+          <i class="fa-solid fa-circle-check text-success"></i>
+          {% else %}
+          <i class="fa-solid fa-circle-info text-primary"></i>
+          {% endif %}
+        </div>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h6 class="fw-bold mb-0 {% if not notif.is_read %}text-dark{% else %}text-muted{% endif %}">{{ notif.title }}</h6>
+            <span class="small text-muted">{{ notif.created_at|timesince }} ago</span>
+          </div>
+          <div class="text-secondary small">{{ notif.message }}</div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="text-center text-muted py-5">
+        <i class="fa-solid fa-bell-slash fa-3x mb-3 text-secondary"></i>
+        <div>No notifications currently pending.</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

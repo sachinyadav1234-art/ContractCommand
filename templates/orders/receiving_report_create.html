@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}DD Form 250 Material Inspection & Receiving Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clipboard-check text-success me-2"></i>DD Form 250 Material Inspection & Receiving Report</h5>
+          <a href="{% url 'order_detail' order.pk %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to PO</a>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-secondary py-2 small mb-4">
+            Inspection for Order: <strong>{{ order.po_number }}</strong> | Contractor: <strong>{{ order.vendor.legal_name }} (CAGE: {{ order.vendor.cage_code }})</strong>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Receiving Report Number</label>
+                <input type="text" name="report_number" class="form-control font-monospace" placeholder="e.g. DD250-2026-0095" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Date Received at Depot / Field Station</label>
+                <input type="date" name="received_date" class="form-control" required>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Government Inspection & Acceptance Facility</label>
+                <input type="text" name="inspection_location" class="form-control" value="Naval Air Station Patuxent River, MD — Quality Inspection Center" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Quantity Accepted</label>
+                <input type="number" step="1" name="quantity_accepted" class="form-control" value="10" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Quantity Rejected</label>
+                <input type="number" step="1" name="quantity_rejected" class="form-control" value="0" required>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Rejection Reason / Discrepancy (if any)</label>
+                <input type="text" name="rejection_reason" class="form-control" placeholder="Packaging damage, missing calibration seal, etc.">
+              </div>
+
+              <div class="col-12 form-check bg-light p-3 rounded border ms-2">
+                <input type="checkbox" name="conforms_to_spec" class="form-check-input ms-0 me-2" id="specCheck" checked>
+                <label class="form-check-label small" for="specCheck">
+                  <strong>MIL-SPEC Technical Conformance Certified:</strong> The supplies or services listed above have been inspected and found to conform to the contract specifications, packaging, and QA criteria (FAR 46.5 / DFARS 246.5).
+                </label>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Inspector Quality Notes</label>
+                <textarea name="notes" class="form-control" rows="2" placeholder="Lot testing results, serial numbers verified, and calibration status..."></textarea>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-end">
+              <a href="{% url 'order_detail' order.pk %}" class="btn btn-outline-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-success fw-semibold px-4">
+                <i class="fa-solid fa-stamp me-1"></i> Certify DD Form 250 Acceptance
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

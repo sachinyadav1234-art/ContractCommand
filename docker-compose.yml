@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: contractcommand_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: contractcommand_db
+      MYSQL_USER: contract_user
+      MYSQL_PASSWORD: DefenseProcure2026!
+      MYSQL_ROOT_PASSWORD: RootDefenseSecret2026!
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pRootDefenseSecret2026!"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: contractcommand_web
+    restart: always
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_defense_data &&
+             gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 config.wsgi:application"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=defense-prod-super-secure-key-replace-in-real-deployment-2026
+      - ALLOWED_HOSTS=*
+      - USE_SQLITE=False
+      - DB_ENGINE=mysql
+      - DB_NAME=contractcommand_db
+      - DB_USER=contract_user
+      - DB_PASSWORD=DefenseProcure2026!
+      - DB_HOST=db
+      - DB_PORT=3306
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  static_volume:
+  media_volume:

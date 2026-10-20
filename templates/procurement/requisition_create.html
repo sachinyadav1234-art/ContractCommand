@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Draft Defense Requisition{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+          <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-invoice text-primary me-2"></i>Draft Purchase Requisition (PR / Form 9 Equivalent)</h5>
+          <a href="{% url 'requisitions_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back</a>
+        </div>
+        <div class="card-body p-4">
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Requisition Number</label>
+                <input type="text" name="requisition_number" class="form-control" placeholder="e.g. REQ-2026-0501" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Priority Designation</label>
+                <select name="priority" class="form-select" required>
+                  <option value="ROUTINE">Routine (Priority 05-15)</option>
+                  <option value="PRIORITY">High Priority (Priority 02-04)</option>
+                  <option value="URGENT">Urgent Operational Need (UON / Priority 01)</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Program / Item Title</label>
+                <input type="text" name="title" class="form-control" placeholder="e.g. Tactical Secure Link-16 Transceivers and Cryptographic Units" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Requesting Department / Squadron / Unit</label>
+                <input type="text" name="department_or_unit" class="form-control" placeholder="e.g. Space Systems Command / Cyber EW Wing" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Required Mission Delivery Date</label>
+                <input type="date" name="required_delivery_date" class="form-control" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Defense Accounting Code / LOA</label>
+                <input type="text" name="accounting_code" class="form-control" placeholder="e.g. 57-26-3600-25-1104" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Parent Acquisition Plan (Optional)</label>
+                <select name="plan" class="form-select">
+                  <option value="">None / Standalone Requisition</option>
+                  {% for p in plans %}
+                  <option value="{{ p.id }}">{{ p.plan_number }}: {{ p.title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-bold">Mission Operational Justification</label>
+                <textarea name="justification" class="form-control" rows="2" placeholder="Explain operational requirement, end-use weapon system, and impact of non-procurement." required></textarea>
+              </div>
+            </div>
+
+            <!-- Dynamic Line Items Section -->
+            <div class="mt-4 pt-3 border-top">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list-ol me-2 text-primary"></i>Requisition Line Items</h6>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addLineItem()">
+                  <i class="fa-solid fa-plus me-1"></i> Add Line Item
+                </button>
+              </div>
+
+              <div id="itemsContainer">
+                <div class="row g-2 mb-2 p-2 bg-light rounded align-items-end item-row">
+                  <div class="col-md-3">
+                    <label class="form-label small text-muted">NSN / Part #</label>
+                    <input type="text" name="item_part_number" class="form-control form-control-sm" placeholder="e.g. 5820-01-550-9922">
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label small text-muted">Item Description & Specification</label>
+                    <input type="text" name="item_description" class="form-control form-control-sm" placeholder="Description of defense hardware/service" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small text-muted">Quantity</label>
+                    <input type="number" step="1" name="item_quantity" class="form-control form-control-sm" value="1" required>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small text-muted">Est. Unit Price ($)</label>
+                    <input type="number" step="0.01" name="item_price" class="form-control form-control-sm" placeholder="0.00" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top text-end">
+              <a href="{% url 'requisitions_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-primary fw-semibold px-4">
+                <i class="fa-solid fa-floppy-disk me-1"></i> Save Defense Requisition
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function addLineItem() {
+    const container = document.getElementById('itemsContainer');
+    const newRow = document.createElement('div');
+    newRow.className = 'row g-2 mb-2 p-2 bg-light rounded align-items-end item-row';
+    newRow.innerHTML = `
+      <div class="col-md-3">
+        <input type="text" name="item_part_number" class="form-control form-control-sm" placeholder="NSN / Part #">
+      </div>
+      <div class="col-md-5">
+        <input type="text" name="item_description" class="form-control form-control-sm" placeholder="Description" required>
+      </div>
+      <div class="col-md-2">
+        <input type="number" step="1" name="item_quantity" class="form-control form-control-sm" value="1" required>
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <input type="number" step="0.01" name="item_price" class="form-control form-control-sm" placeholder="0.00" required>
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('.item-row').remove()">&times;</button>
+      </div>
+    `;
+    container.appendChild(newRow);
+  }
+</script>
+{% endblock %}

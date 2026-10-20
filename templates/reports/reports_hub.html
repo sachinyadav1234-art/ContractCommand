@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Reports & Analytics Hub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Defense Procurement Reports & Analytics Hub</h4>
+      <div class="small text-muted">Executive Oversight, CPARS Contractor Performance Rankings, and Data Exports for Federal Audits</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'export_contracts_csv' %}" class="btn btn-outline-dark fw-semibold shadow-sm">
+        <i class="fa-solid fa-file-csv me-1"></i> Export Contracts (CSV)
+      </a>
+      <a href="{% url 'export_invoices_csv' %}" class="btn btn-outline-dark fw-semibold shadow-sm">
+        <i class="fa-solid fa-file-csv me-1"></i> Export Invoices & 3-Way Match (CSV)
+      </a>
+    </div>
+  </div>
+
+  <!-- Industrial Base Performance & Ranking Table -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0 text-dark">
+        <i class="fa-solid fa-award text-warning me-2"></i>Defense Industrial Base Contractor Spend & CPARS Performance
+      </h6>
+      <span class="badge bg-light text-secondary border">Top Defense Suppliers</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-defense mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Defense Contractor</th>
+            <th>CAGE</th>
+            <th>Facility Clearance</th>
+            <th>CMMC Level</th>
+            <th>Active Contracts</th>
+            <th>Total Contract Value</th>
+            <th>Disbursed Payments</th>
+            <th>Average CPARS Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in vendor_cpars %}
+          <tr>
+            <td class="fw-bold">
+              <a href="{% url 'vendor_detail' item.vendor.pk %}" class="text-decoration-none text-dark">{{ item.vendor.legal_name }}</a>
+              <div class="small text-muted">{{ item.vendor.get_business_type_display }}</div>
+            </td>
+            <td><code class="text-dark">{{ item.vendor.cage_code }}</code></td>
+            <td>
+              <span class="badge-clearance {% if 'SECRET' in item.vendor.facility_clearance %}text-danger border-danger{% else %}text-success border-success{% endif %}">
+                {{ item.vendor.facility_clearance }}
+              </span>
+            </td>
+            <td><span class="badge bg-secondary">{{ item.vendor.get_cmmc_level_display }}</span></td>
+            <td class="fw-semibold text-center">{{ item.contract_count }}</td>
+            <td class="fw-bold text-dark">${{ item.total_awarded|floatformat:0|intcomma }}</td>
+            <td class="fw-bold text-success">${{ item.total_paid|floatformat:0|intcomma }}</td>
+            <td>
+              {% if item.avg_score > 0 %}
+              <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-warning"><i class="fa-solid fa-star"></i> {{ item.avg_score }}</span>
+                <span class="small text-muted">/ 5.0</span>
+              </div>
+              {% else %}
+              <span class="small text-muted">Pending CPARS</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No contractor analytics compiled.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
