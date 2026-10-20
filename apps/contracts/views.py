@@ -122,6 +122,12 @@ def contract_create_view(request):
         obligated = Decimal(request.POST.get('obligated_amount', '0') or '0')
         effective_date = request.POST.get('effective_date')
         completion_date = request.POST.get('target_completion_date')
+        if not effective_date:
+            from datetime import date
+            effective_date = date.today().isoformat()
+        if not completion_date:
+            from datetime import date, timedelta
+            completion_date = (date.today() + timedelta(days=365)).isoformat()
         security_level = request.POST.get('security_classification', 'UNCLASSIFIED')
         special_provisions = request.POST.get('special_provisions', '')
 

@@ -116,6 +116,9 @@ def requisition_create_view(request):
         dept = request.POST.get('department_or_unit', '').strip()
         priority = request.POST.get('priority', 'ROUTINE')
         delivery_date = request.POST.get('required_delivery_date')
+        if not delivery_date:
+            from datetime import date, timedelta
+            delivery_date = (date.today() + timedelta(days=90)).isoformat()
         accounting_code = request.POST.get('accounting_code', '').strip()
         justification = request.POST.get('justification', '').strip()
         plan_id = request.POST.get('plan')

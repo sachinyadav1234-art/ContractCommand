@@ -24,7 +24,9 @@ urlpatterns = [
 
     # Authentication & Profile
     path('login/', account_views.login_view, name='login'),
+    path('accounts/login/', account_views.login_view, name='accounts_login'),
     path('logout/', account_views.logout_view, name='logout'),
+    path('accounts/logout/', account_views.logout_view, name='accounts_logout'),
     path('profile/', account_views.profile_view, name='profile'),
 
     # Executive Dashboard

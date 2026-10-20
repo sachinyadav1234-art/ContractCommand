@@ -128,6 +128,12 @@ def invoice_create_view(request):
         po_id = request.POST.get('purchase_order')
         inv_date = request.POST.get('invoice_date')
         due_date = request.POST.get('due_date')
+        if not inv_date:
+            from datetime import date
+            inv_date = date.today().isoformat()
+        if not due_date:
+            from datetime import date, timedelta
+            due_date = (date.today() + timedelta(days=30)).isoformat()
         amount_billed = Decimal(request.POST.get('amount_billed', '0') or '0')
         wawf = request.POST.get('wawf_tracking_id', '').strip()
 

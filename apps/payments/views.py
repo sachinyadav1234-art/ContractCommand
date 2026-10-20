@@ -42,11 +42,12 @@ def payments_list_view(request):
 @role_required(UserRole.FINANCE_OFFICER)
 def payment_voucher_create_view(request, invoice_id):
     invoice = get_object_or_404(Invoice, pk=invoice_id)
-
     if request.method == 'POST':
-        voucher_num = request.POST.get('voucher_number', f"PV-{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:4].upper()}")
-        payment_date = request.POST.get('payment_date', timezone.now().date())
-        method = request.POST.get('payment_method', 'EFT_ACH')
+        voucher_num = request.POST.get('voucher_number') or f"PV-{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:4].upper()}"
+        payment_date = request.POST.get('payment_date')
+        if not payment_date:
+            payment_date = timezone.now().date()
+        method = request.POST.get('payment_method') or 'EFT_ACH'
         notes = request.POST.get('notes', '')
 
         trace = f"ACH-{timezone.now():%Y%m%d%H%M}-{uuid.uuid4().hex[:8].upper()}"

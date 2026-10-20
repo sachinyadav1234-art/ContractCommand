@@ -85,7 +85,13 @@ def order_create_view(request):
         po_number = request.POST.get('po_number', '').strip().upper()
         contract_id = request.POST.get('contract')
         issue_date = request.POST.get('issue_date')
-        delivery_date = request.POST.get('delivery_deadline')
+        delivery_date = request.POST.get('delivery_deadline') or request.POST.get('delivery_date')
+        if not issue_date:
+            from datetime import date
+            issue_date = date.today().isoformat()
+        if not delivery_date:
+            from datetime import date, timedelta
+            delivery_date = (date.today() + timedelta(days=60)).isoformat()
         fob = request.POST.get('fob_point', 'DESTINATION')
         shipping = request.POST.get('shipping_address', '').strip()
         billing = request.POST.get('billing_address', '').strip()

@@ -135,11 +135,24 @@ def vendor_evaluation_create_view(request, pk):
         contract_id = request.POST.get('contract')
         start_date = request.POST.get('evaluation_period_start')
         end_date = request.POST.get('evaluation_period_end')
-        quality = int(request.POST.get('quality_rating', 4))
-        schedule = int(request.POST.get('schedule_rating', 4))
-        cost_ctrl = int(request.POST.get('cost_control_rating', 3))
-        mgmt = int(request.POST.get('management_rating', 4))
-        compliance = int(request.POST.get('regulatory_compliance_rating', 5))
+        if not start_date:
+            from datetime import date, timedelta
+            start_date = (date.today() - timedelta(days=365)).isoformat()
+        if not end_date:
+            from datetime import date
+            end_date = date.today().isoformat()
+
+        def safe_rating(val, default=4):
+            try:
+                return max(1, min(5, int(float(val))))
+            except (ValueError, TypeError):
+                return default
+
+        quality = safe_rating(request.POST.get('quality_rating'), 4)
+        schedule = safe_rating(request.POST.get('schedule_rating'), 4)
+        cost_ctrl = safe_rating(request.POST.get('cost_control_rating'), 3)
+        mgmt = safe_rating(request.POST.get('management_rating'), 4)
+        compliance = safe_rating(request.POST.get('regulatory_compliance_rating'), 5)
         notes = request.POST.get('evaluator_notes', '').strip()
 
         contract = Contract.objects.filter(pk=contract_id).first() if contract_id else None
