@@ -43,7 +43,7 @@ def get_tracked_source_files():
         subprocess.check_output(["git", "ls-files"], cwd=BASE_DIR, text=True).splitlines()
     )
     excluded_prefixes = ("SUBMISSION_PACKAGE/", "scratch/")
-    excluded_names = {"contractcommand_all_code.csv"}
+    excluded_names = {"contractcommand_all_code.csv", "contractcommand_all_code_UPDATED.csv"}
     result = []
     for rel_path in files:
         if rel_path.startswith(excluded_prefixes) or rel_path in excluded_names:
@@ -100,7 +100,7 @@ def build_source_code_folder(source_files):
     files_dir = os.path.join(code_dir, "ContractCommand_Code")
     os.makedirs(files_dir, exist_ok=True)
 
-    zip_path = os.path.join(code_dir, "ContractCommand_Source_Code.zip")
+    zip_path = os.path.join(code_dir, "ContractCommand_Source_Code_UPDATED.zip")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for rel_path in source_files:
             src = os.path.join(BASE_DIR, rel_path)
@@ -109,8 +109,11 @@ def build_source_code_folder(source_files):
             shutil.copy2(src, dst)
             zf.write(src, arcname=os.path.join("ContractCommand", rel_path))
 
-    pkg_csv = os.path.join(code_dir, "ContractCommand_All_Source_Code.csv")
-    root_csv = os.path.join(BASE_DIR, "contractcommand_all_code.csv")
+    pkg_csv = os.path.join(code_dir, "ContractCommand_All_Source_Code_UPDATED.csv")
+    root_csv = os.path.join(BASE_DIR, "contractcommand_all_code_UPDATED.csv")
+    old_root_csv = os.path.join(BASE_DIR, "contractcommand_all_code.csv")
+    if os.path.exists(old_root_csv):
+        os.remove(old_root_csv)
     write_all_code_csv(source_files, pkg_csv)
     shutil.copy2(pkg_csv, root_csv)
     return len(source_files)
@@ -135,7 +138,7 @@ def build_dataset_and_dictionary():
                 f for f in model._meta.fields if f.name not in sensitive_fields
             ]
             headers = [f.name for f in concrete_fields]
-            csv_file = os.path.join(tables_dir, f"{db_table}.csv")
+            csv_file = os.path.join(tables_dir, f"{db_table}_UPDATED.csv")
 
             qs = model.objects.all().order_by("pk")
             row_count = qs.count()
@@ -178,7 +181,7 @@ def build_dataset_and_dictionary():
                     ]
                 )
 
-    dict_csv = os.path.join(data_dir, "data_dictionary.csv")
+    dict_csv = os.path.join(data_dir, "data_dictionary_UPDATED.csv")
     with open(dict_csv, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
         writer.writerow(
@@ -198,7 +201,7 @@ def build_dataset_and_dictionary():
         )
         writer.writerows(dict_rows)
 
-    dict_md = os.path.join(data_dir, "DATA_DICTIONARY.md")
+    dict_md = os.path.join(data_dir, "DATA_DICTIONARY_UPDATED.md")
     with open(dict_md, "w", encoding="utf-8") as f:
         f.write("# ContractCommand — Synthetic Dataset & Data Dictionary\n\n")
         f.write(f"**GitHub Repository:** [{GITHUB_URL}]({GITHUB_URL})\n\n")
@@ -257,7 +260,7 @@ Synthetic Demo Credentials (Password for all roles: DefenseSecure2026!):
 - System Administrator: admin
 - Vendor (Apex Defense): vendor_apex
 """
-    with open(os.path.join(gh_dir, "GITHUB_REPOSITORY_LINK.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(gh_dir, "GITHUB_REPOSITORY_LINK_UPDATED.txt"), "w", encoding="utf-8") as f:
         f.write(txt_content)
 
     md_content = f"""# ContractCommand — GitHub Repository & Access Details
@@ -283,10 +286,10 @@ cd ContractCommand
 | System Administrator | `admin` | `DefenseSecure2026!` |
 | Vendor (Apex Defense) | `vendor_apex` | `DefenseSecure2026!` |
 """
-    with open(os.path.join(gh_dir, "GITHUB_REPOSITORY_LINK.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(gh_dir, "GITHUB_REPOSITORY_LINK_UPDATED.md"), "w", encoding="utf-8") as f:
         f.write(md_content)
 
-    with open(os.path.join(gh_dir, "github_repository_info.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    with open(os.path.join(gh_dir, "github_repository_info_UPDATED.csv"), "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["attribute", "value"])
         writer.writerows(
@@ -370,7 +373,7 @@ def build_project_synopsis(table_count, field_count, source_count):
         (
             "7. Dataset & Data Dictionary Overview",
             f"The submission includes synthetic defense procurement datasets exported as CSV files across {table_count} tables "
-            f"({field_count} fields documented in `data_dictionary.csv` and `DATA_DICTIONARY.md`): synthetic defense primes "
+            f"({field_count} fields documented in `data_dictionary_UPDATED.csv` and `DATA_DICTIONARY_UPDATED.md`): synthetic defense primes "
             "(Apex Defense Systems CAGE 1A2B3, Sentinel Aerospace CAGE 7X8Y9), contracts (`FA8650-26-C-1042`, `N00019-26-C-0089`), "
             "CLINs, P-series modifications, requisitions, POs, DD Form 250 inspection reports, matched and variance-flagged invoices, "
             "DFAS payment vouchers, military budget appropriations (RDT&E 3600, APN 1506), and DCAA audit logs.",
@@ -399,14 +402,14 @@ def build_project_synopsis(table_count, field_count, source_count):
         ),
     ]
 
-    md_path = os.path.join(syn_dir, "Project_Synopsis_ContractCommand.md")
+    md_path = os.path.join(syn_dir, "Project_Synopsis_ContractCommand_UPDATED.md")
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("# PROJECT SYNOPSIS: ContractCommand — Defense Contract & Procurement Management System\n\n")
         f.write(f"**GitHub Repository:** [{GITHUB_URL}]({GITHUB_URL})\n\n---\n\n")
         for heading, body in sections:
             f.write(f"## {heading}\n\n{body}\n\n")
 
-    csv_path = os.path.join(syn_dir, "project_synopsis.csv")
+    csv_path = os.path.join(syn_dir, "project_synopsis_UPDATED.csv")
     with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f, quoting=csv.QUOTE_ALL)
         writer.writerow(["section_number", "section_title", "github_url", "content"])
@@ -452,7 +455,7 @@ def build_project_synopsis(table_count, field_count, source_count):
             for r in p.runs:
                 r.font.size = Pt(10.5)
 
-    docx_path = os.path.join(syn_dir, "Project_Synopsis_ContractCommand.docx")
+    docx_path = os.path.join(syn_dir, "Project_Synopsis_ContractCommand_UPDATED.docx")
     doc.save(docx_path)
     return docx_path
 
@@ -468,15 +471,15 @@ def main():
     build_github_link_docs()
     docx_path = build_project_synopsis(tbl_count, fld_count, src_count)
 
-    readme_pkg = os.path.join(PKG_DIR, "README_SUBMISSION_CHECKLIST.md")
+    readme_pkg = os.path.join(PKG_DIR, "README_SUBMISSION_CHECKLIST_UPDATED.md")
     with open(readme_pkg, "w", encoding="utf-8") as f:
         f.write("# ContractCommand — Complete Submission Package\n\n")
         f.write(f"**GitHub Repository:** [{GITHUB_URL}]({GITHUB_URL})\n\n")
         f.write("## Evaluation Checklist Fulfillment\n\n")
-        f.write(f"1. **Source Code (`01_Source_Code/`):** Contains all {src_count} source files (`ContractCommand_Code/`), `ContractCommand_Source_Code.zip`, and `ContractCommand_All_Source_Code.csv`.\n")
-        f.write(f"2. **Dataset & Data Dictionary (`02_Dataset_and_Dictionary/`):** Contains {tbl_count} exported CSV dataset tables (`dataset_tables/*.csv`), `data_dictionary.csv` ({fld_count} documented fields), and `DATA_DICTIONARY.md`.\n")
-        f.write(f"3. **GitHub Link (`03_GitHub_Link/`):** Contains `GITHUB_REPOSITORY_LINK.txt`, `GITHUB_REPOSITORY_LINK.md`, and `github_repository_info.csv` with `{GITHUB_URL}` (also added to `README.md` and Synopsis).\n")
-        f.write("4. **Completed Project Synopsis (`04_Project_Synopsis/`):** Contains filled `Project_Synopsis_ContractCommand.docx`, `Project_Synopsis_ContractCommand.md`, and `project_synopsis.csv`.\n")
+        f.write(f"1. **Source Code (`01_Source_Code/`):** Contains all {src_count} source files (`ContractCommand_Code/`), `ContractCommand_Source_Code_UPDATED.zip`, and `ContractCommand_All_Source_Code_UPDATED.csv`.\n")
+        f.write(f"2. **Dataset & Data Dictionary (`02_Dataset_and_Dictionary/`):** Contains {tbl_count} exported CSV dataset tables (`dataset_tables/*_UPDATED.csv`), `data_dictionary_UPDATED.csv` ({fld_count} documented fields), and `DATA_DICTIONARY_UPDATED.md`.\n")
+        f.write(f"3. **GitHub Link (`03_GitHub_Link/`):** Contains `GITHUB_REPOSITORY_LINK_UPDATED.txt`, `GITHUB_REPOSITORY_LINK_UPDATED.md`, and `github_repository_info_UPDATED.csv` with `{GITHUB_URL}` (also added to `README.md` and Synopsis).\n")
+        f.write("4. **Completed Project Synopsis (`04_Project_Synopsis/`):** Contains filled `Project_Synopsis_ContractCommand_UPDATED.docx`, `Project_Synopsis_ContractCommand_UPDATED.md`, and `project_synopsis_UPDATED.csv`.\n")
 
     print(f"Source files packaged: {src_count}")
     print(f"Dataset tables exported: {tbl_count} ({fld_count} dictionary fields)")

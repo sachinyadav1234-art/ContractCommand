@@ -44,7 +44,7 @@ B. Tamper-Evident DCAA Audit Checksum (`apps/audit/models.py`): Every state muta
 
 ## 7. Dataset & Data Dictionary Overview
 
-The submission includes synthetic defense procurement datasets exported as CSV files across 24 tables (317 fields documented in `data_dictionary.csv` and `DATA_DICTIONARY.md`): synthetic defense primes (Apex Defense Systems CAGE 1A2B3, Sentinel Aerospace CAGE 7X8Y9), contracts (`FA8650-26-C-1042`, `N00019-26-C-0089`), CLINs, P-series modifications, requisitions, POs, DD Form 250 inspection reports, matched and variance-flagged invoices, DFAS payment vouchers, military budget appropriations (RDT&E 3600, APN 1506), and DCAA audit logs.
+The submission includes synthetic defense procurement datasets exported as CSV files across 24 tables (317 fields documented in `data_dictionary_UPDATED.csv` and `DATA_DICTIONARY_UPDATED.md`): synthetic defense primes (Apex Defense Systems CAGE 1A2B3, Sentinel Aerospace CAGE 7X8Y9), contracts (`FA8650-26-C-1042`, `N00019-26-C-0089`), CLINs, P-series modifications, requisitions, POs, DD Form 250 inspection reports, matched and variance-flagged invoices, DFAS payment vouchers, military budget appropriations (RDT&E 3600, APN 1506), and DCAA audit logs.
 
 ## 8. Verification & Testing Results
 
