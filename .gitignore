@@ -6,3 +6,4 @@ media/
 staticfiles/
 .env
 .cache/
+SUBMISSION_PACKAGE/01_Source_Code/

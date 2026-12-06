@@ -1,0 +1,5 @@
+﻿id,request,step_number,step_name,required_role,assigned_user,decision,comments,actioned_by,actioned_at
+1,1,1,Air Force Command Technical Review,PROCUREMENT_MANAGER,,PENDING,,,
+2,1,2,DoD Comptroller Financial Certification,FINANCE_OFFICER,,PENDING,,,
+3,2,1,Procurement Technical Validation,PROCUREMENT_MANAGER,,APPROVED,Procurement specs verified,2,2026-10-20 17:31:34.092271+00:00
+4,2,2,Comptroller & Fund Certification,FINANCE_OFFICER,,APPROVED,Funding certified,4,2026-10-20 17:31:34.155403+00:00

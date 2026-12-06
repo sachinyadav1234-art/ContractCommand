@@ -1,0 +1,28 @@
+ContractCommand — Defense Contract & Procurement Management System
+==================================================================
+
+Verified GitHub Repository URL:
+https://github.com/sachinyadav1234-art/ContractCommand
+
+Git Clone Command:
+git clone https://github.com/sachinyadav1234-art/ContractCommand.git
+
+Branch: main
+Tech Stack: Python 3.12, Django 5.1, Django REST Framework, MySQL 8.0 / SQLite, Bootstrap 5.3, Chart.js, Docker, Jenkins, GitLab CI/CD
+
+Quick Local Run:
+1. .\venv\Scripts\Activate.ps1
+2. python manage.py migrate
+3. python manage.py seed_defense_data
+4. python manage.py runserver 127.0.0.1:8000
+
+Automated Test Verification:
+python manage.py test tests -v 2  (16/16 Tests Passing)
+
+Synthetic Demo Credentials (Password for all roles: DefenseSecure2026!):
+- Procurement Manager: proc_mgr
+- Contract Manager: contract_mgr
+- Finance Officer: finance_off
+- Compliance Auditor: auditor
+- System Administrator: admin
+- Vendor (Apex Defense): vendor_apex

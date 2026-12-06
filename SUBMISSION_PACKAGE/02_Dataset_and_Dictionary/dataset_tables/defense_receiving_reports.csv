@@ -1,0 +1,3 @@
+﻿id,report_number,purchase_order,inspection_location,received_date,quantity_accepted,quantity_rejected,rejection_reason,conforms_to_spec,inspector_officer,dd_form_250_certified,notes,created_at
+1,DD250-2026-0089,1,"Naval Air Station Patuxent River, MD — QA Hangar 4",2026-05-28,5.00,0.00,,True,3,True,All 5 units underwent RF power output inspection and environmental seal check. Zero defects noted.,2026-10-20 17:18:43.145695+00:00
+2,DD250-WF-001,2,NAS Pax River QA,2026-07-20,2.00,0.00,,True,3,True,,2026-10-20 17:31:34.316843+00:00

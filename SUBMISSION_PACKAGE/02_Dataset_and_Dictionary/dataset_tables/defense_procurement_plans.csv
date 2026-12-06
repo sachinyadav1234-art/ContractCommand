@@ -1,0 +1,2 @@
+﻿id,plan_number,title,fiscal_year,agency_branch,estimated_budget,approved_budget,strategy_summary,target_quarter,status,created_by,created_at,updated_at
+1,PP-FY26-AFMC-001,Air Force Tactical Sensors & Avionics Modernization Plan,2026,Air Force Materiel Command (AFMC),45000000.00,42000000.00,Acquisition strategy leveraging competitive RFP under FAR Part 15 for modular open systems architecture (MOSA) sensor packages.,Q1,APPROVED,2,2026-10-20 17:18:43.032266+00:00,2026-10-20 17:18:43.032266+00:00

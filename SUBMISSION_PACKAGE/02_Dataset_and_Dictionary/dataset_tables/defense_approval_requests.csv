@@ -1,0 +1,3 @@
+﻿id,entity_type,entity_id,entity_identifier,title,urgency,current_step,total_steps,status,requested_by,final_decision_date,created_at,updated_at
+1,REQUISITION,2,REQ-2026-0988,Emergency Acquisition Authorization: Counter-UAS Jamming Units,URGENT,1,2,PENDING,2,,2026-10-20 17:18:43.198708+00:00,2026-10-20 17:18:43.198708+00:00
+2,REQUISITION,3,REQ-WF-TEST-001,Requisition Approval: End-to-End Workflow Test Requisition,ROUTINE,2,2,APPROVED,2,2026-10-20 17:31:34.160417+00:00,2026-10-20 17:31:33.993733+00:00,2026-10-20 17:31:33.993733+00:00

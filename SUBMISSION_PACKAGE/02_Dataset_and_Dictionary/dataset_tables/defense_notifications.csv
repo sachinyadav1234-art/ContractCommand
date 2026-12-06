@@ -1,0 +1,5 @@
+﻿id,recipient,title,message,level,link_url,is_read,created_at
+1,2,FLASH: Urgent Operational Need Requisition Submitted,Requisition REQ-2026-0988 (Counter-UAS Jamming Units) has been filed and requires immediate command review.,DANGER,/procurement/requisitions/2/,False,2026-10-20 17:18:43.218227+00:00
+2,4,Invoice Approved for Disbursal,"Invoice INV-2026-0092 ($1,200,000.00) has passed 3-way match and is ready for payment voucher execution.",SUCCESS,/payments/,False,2026-10-20 17:18:43.222986+00:00
+3,3,3-Way Match Variance Flagged on Invoice,"Invoice INV-2026-0155-VARIANCE submitted by Apex Defense exceeds Purchase Order by $700,000.00. Payment hold active.",WARNING,/invoices/3/,False,2026-10-20 17:18:43.227550+00:00
+4,6,CPARS Annual Evaluation Published,Contracting Officer published official CPARS evaluation for contract FA8650-26-C-1042. Overall Score: 4.60/5.00 (Exceptional).,INFO,/vendors/1/,False,2026-10-20 17:18:43.233381+00:00

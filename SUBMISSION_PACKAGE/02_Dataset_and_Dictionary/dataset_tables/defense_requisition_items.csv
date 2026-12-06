@@ -1,0 +1,6 @@
+﻿id,requisition,item_number,part_number,description,quantity,unit_of_measure,estimated_unit_price,estimated_total
+1,1,1,5840-01-689-1102,AESA Gallium Nitride (GaN) Transceiver Front-End Module,20.00,EA,500000.00,10000000.00
+2,1,2,7021-01-645-8899,Tactical High-Performance Mission Processor & Radar Signal Controller,15.00,EA,300000.00,4500000.00
+3,3,1,,Test Hardware LRU,2.00,EA,250000.00,500000.00
+4,4,1,5820-01-TEST,Test Component Alpha,5.00,EA,1000.00,5000.00
+5,4,2,7021-01-TEST,Test Component Beta,10.00,EA,2500.00,25000.00

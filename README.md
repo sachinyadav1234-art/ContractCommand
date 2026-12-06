@@ -7,6 +7,8 @@
 [![Bootstrap 5.3](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg)](https://getbootstrap.com/)
 [![License: Synthetic Demo](https://img.shields.io/badge/Security-CUI%20%2F%2F%20SYNTHETIC-green.svg)](#)
 
+**GitHub Repository:** [https://github.com/sachinyadav1234-art/ContractCommand](https://github.com/sachinyadav1234-art/ContractCommand)
+
 **ContractCommand** is an enterprise-grade defense acquisition, contracting, and procurement management platform engineered to support the United States Department of Defense (DoD), military service branches (USAF, USN, USA, USSF), and defense industrial base prime contractors.
 
 The system enforces strict compliance with the **Federal Acquisition Regulation (FAR)**, the **Defense Federal Acquisition Regulation Supplement (DFARS)**, the **Prompt Payment Act (5 CFR 1315)**, and **DCAA (Defense Contract Audit Agency)** financial auditability standards.

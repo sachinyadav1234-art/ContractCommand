@@ -1,0 +1,5 @@
+﻿id,contract,clin_number,title,description,clin_type,quantity,unit_of_measure,unit_price,total_price,funding_code,is_funded
+1,1,0001,AESA GaN Transceiver Hardware Subsystems,Flight-certified transceiver line-replaceable units with embedded GaN modules.,SUPPLIES,10.00,EA,500000.00,5000000.00,ACRN-AA,True
+2,1,0002,Flight Software Integration & Radar Algorithmic Processing,"Real-time firmware algorithms, target tracking libraries, and MOSA interfaces.",SERVICES,1.00,LOT,4500000.00,4500000.00,ACRN-AB,True
+3,1,0003,Contract Data Requirements List (CDRL Data Package),"Technical data package, EMI test reports, safety verification matrices.",DATA_CDRL,1.00,LOT,0.00,0.00,NSP,True
+4,4,0001,Tactical Terminals,Standard Mil-Spec terminals,SUPPLIES,10.00,EA,500000.00,5000000.00,,True

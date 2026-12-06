@@ -1,0 +1,4 @@
+﻿id,po_number,contract,vendor,issue_date,delivery_deadline,fob_point,shipping_address,billing_address,total_amount,issued_by,status,special_instructions,created_at,updated_at
+1,PO-2026-0108,1,1,2026-03-01,2026-06-01,DESTINATION,"DLA Depot, Bldg 400, New Cumberland, PA 17070","DFAS Columbus Center, Columbus, OH 43213",2500000.00,3,FULFILLED,,2026-10-20 17:18:43.132031+00:00,2026-10-20 17:18:43.132031+00:00
+2,PO-WF-2026-001,4,1,2026-06-15,2026-09-15,DESTINATION,"Defense Logistics Agency Depot, Bldg 400, New Cumberland, PA 17070","Defense Finance and Accounting Service (DFAS), Columbus Center, Columbus, OH 43213",1000000.00,3,FULFILLED,,2026-10-20 17:31:34.239944+00:00,2026-10-20 17:31:34.321898+00:00
+3,PO-UAT-2026-0099,1,1,2026-10-20,2026-12-15,DESTINATION,"Wright-Patterson AFB, Receiving Depot Bldg 12","DFAS Columbus, OH 43213",0.00,3,ISSUED,,2026-10-20 17:43:10.953102+00:00,2026-10-20 17:43:10.953102+00:00

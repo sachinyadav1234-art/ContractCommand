@@ -1,0 +1,3 @@
+﻿id,contract,milestone_code,title,due_date,deliverable_description,associated_value,status,acceptance_date,accepted_by
+1,1,MS-PDR-01,Preliminary Design Review (PDR),2026-03-15,"PDR technical data package, thermal modeling analysis, and interface design.",1000000.00,ACCEPTED,2026-03-20,3
+2,1,MS-CDR-02,Critical Design Review (CDR),2026-08-10,"Full schematic release, embedded software build 2.0, environmental qualification test plan.",2000000.00,ACCEPTED,2026-08-15,3
