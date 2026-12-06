@@ -1,0 +1,4 @@
+﻿id,invoice,po_item,clin,description,quantity_billed,unit_price,total_price
+1,1,,,GaN AESA Transceiver Units Lot 1,5.00,500000.00,2500000.00
+2,4,2,4,Satcom Terminals Batch 1,2.00,500000.00,1000000.00
+3,5,,,Initial Engineering Milestone Delivery,1.00,50000.00,50000.00

@@ -1,0 +1,12 @@
+﻿id,contract_number,title,contract_type,solicitation,requisition,vendor,contracting_officer,program_manager,security_classification,total_contract_value,obligated_amount,invoiced_amount,paid_amount,effective_date,target_completion_date,actual_completion_date,special_provisions,status,closeout_date,closeout_notes,created_at,updated_at
+1,FA8650-26-C-1042,Next-Gen Tactical Radar Integration (NATRA),FFP,1,1,1,3,2,SECRET,14500000.00,9500000.00,5200000.00,6400000.00,2026-02-01,2027-02-01,,"DFARS 252.204-7012 (Safeguarding Covered Defense Information)
+NIST SP 800-171 Rev 2 Compliance Mandatory
+Specialty Metals Restriction (DFARS 252.225-7009)",ACTIVE,,,2026-10-20 17:18:43.075489+00:00,2026-10-20 17:18:43.075489+00:00
+2,N00019-26-C-0089,F-35 Avionics Cyber Defense Suite,CPFF,,,2,3,2,TOP_SECRET,28200000.00,18000000.00,12500000.00,12500000.00,2026-01-15,2027-06-30,,"ITAR 22 CFR 120-130
+DoD Instruction 5200.48 Controlled Unclassified Information
+Top Secret Facility Clearance FCL Enforced",ACTIVE,,,2026-10-20 17:18:43.081258+00:00,2026-10-20 17:18:43.081258+00:00
+3,W911QX-26-C-0034,Autonomous Reconnaissance Drone Fleet,IDIQ,,,5,3,2,SECRET,8750000.00,6000000.00,3100000.00,3100000.00,2026-03-01,2027-03-01,,"FAR 52.204-21 Basic Safeguarding
+Section 889 Telecommunications Prohibition",ACTIVE,,,2026-10-20 17:18:43.088212+00:00,2026-10-20 17:18:43.088212+00:00
+4,WF-TEST-26-C-0001,Tactical Comm Satcom Terminals,FFP,,,1,3,,SECRET,5500000.00,5500000.00,1000000.00,1000000.00,2026-01-01,2027-01-01,,,ACTIVE,,,2026-10-20 17:31:34.217355+00:00,2026-10-20 17:31:34.233512+00:00
+5,FRONTEND-TEST-26-C-0099,Frontend Form Validation Test Contract,FFP,,,3,1,,SECRET,12000000.00,6000000.00,0.00,0.00,2026-02-01,2027-02-01,,FAR 52.204-21 Test Provisions,ACTIVE,,,2026-10-20 17:31:50.506688+00:00,2026-10-20 17:31:50.506688+00:00
+6,,Autonomous Drone Swarm Intercept System (ADSIS),FFP,,,1,3,,UNCLASSIFIED,0.00,0.00,0.00,0.00,2026-10-20,2027-10-20,,,ACTIVE,,,2026-10-20 17:43:10.901010+00:00,2026-10-20 17:43:10.901010+00:00

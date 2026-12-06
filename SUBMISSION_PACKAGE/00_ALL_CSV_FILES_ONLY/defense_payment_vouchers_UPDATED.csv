@@ -1,0 +1,4 @@
+﻿id,voucher_number,invoice,amount,payment_date,payment_method,trace_number,disbursing_station_symbol,status,authorized_by,notes,created_at
+1,PV-2026-0319,1,2500000.00,2026-06-25,EFT_ACH,ACH-20260625-DFAS-99120,DSSN-5588,DISBURSED,4,Prompt payment within 20 days. Net 30 standard compliance.,2026-10-20 17:18:43.164963+00:00
+2,PV-WF-2026-001,4,1000000.00,2026-08-01,EFT_ACH,ACH-WF-99210-DFAS,DSSN-5588,DISBURSED,4,,2026-10-20 17:31:34.411623+00:00
+3,DFAS-PV-UAT-009,2,1200000.00,2026-10-20,ACH_EFT,ACH-202610201743-E338CB46,DSSN-5588,DISBURSED,4,Executed in accordance with DoD FMR Vol 10.,2026-10-20 17:43:11.500863+00:00

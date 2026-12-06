@@ -1,0 +1,318 @@
+﻿app_label,model_name,table_name,column_name,data_type,nullable,primary_key,max_length,foreign_key_table,allowed_choices,description
+accounts,User,defense_users,id,BigAutoField,NO,YES,,,,
+accounts,User,defense_users,last_login,DateTimeField,YES,NO,,,,
+accounts,User,defense_users,is_superuser,BooleanField,NO,NO,,,,Designates that this user has all permissions without explicitly assigning them.
+accounts,User,defense_users,username,CharField,NO,NO,150,,,"Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+accounts,User,defense_users,first_name,CharField,NO,NO,150,,,
+accounts,User,defense_users,last_name,CharField,NO,NO,150,,,
+accounts,User,defense_users,email,CharField,NO,NO,254,,,
+accounts,User,defense_users,is_staff,BooleanField,NO,NO,,,,Designates whether the user can log into this admin site.
+accounts,User,defense_users,is_active,BooleanField,NO,NO,,,,Designates whether this user should be treated as active. Unselect this instead of deleting accounts.
+accounts,User,defense_users,date_joined,DateTimeField,NO,NO,,,,
+accounts,User,defense_users,role,CharField,NO,NO,30,,ADMIN=System Administrator; PROCUREMENT_MANAGER=Procurement Manager; CONTRACT_MANAGER=Contract Manager; FINANCE_OFFICER=Finance Officer; AUDITOR=Compliance Auditor; VENDOR=Vendor Representative,Primary role defining system access privileges.
+accounts,User,defense_users,phone,CharField,NO,NO,30,,,Official contact phone number
+accounts,User,defense_users,rank_or_title,CharField,NO,NO,120,,,"Military rank or civilian title (e.g., GS-14 Contracting Officer, LTC, VP Defense Solutions)"
+accounts,User,defense_users,clearance_level,CharField,NO,NO,30,,UNCLASSIFIED=Unclassified; CONFIDENTIAL=Confidential; SECRET=Secret; TOP_SECRET=Top Secret; TOP_SECRET_SCI=Top Secret / SCI,Active government personnel security clearance level.
+accounts,User,defense_users,agency_or_branch,CharField,NO,NO,150,,,"Military branch, defense agency, or command (e.g. NAVAIR, AFMC, DLA, Army Contracting Command)"
+accounts,User,defense_users,vendor,ForeignKey,YES,NO,,defense_vendors,,Associated vendor entity for VENDOR role accounts
+accounts,User,defense_users,badge_number,CharField,NO,NO,50,,,Defense DoD ID / CAC / Badge number
+accounts,User,defense_users,is_mfa_enabled,BooleanField,NO,NO,,,,Multi-factor authentication status
+vendors,Vendor,defense_vendors,id,BigAutoField,NO,YES,,,,
+vendors,Vendor,defense_vendors,legal_name,CharField,NO,NO,255,,,Official legal registered corporate name
+vendors,Vendor,defense_vendors,dba_name,CharField,NO,NO,255,,,Doing Business As (if applicable)
+vendors,Vendor,defense_vendors,cage_code,CharField,NO,NO,10,,,Commercial and Government Entity (CAGE) Code (5 alphanumeric characters)
+vendors,Vendor,defense_vendors,uei,CharField,NO,NO,12,,,SAM.gov Unique Entity Identifier (12 characters)
+vendors,Vendor,defense_vendors,duns_number,CharField,NO,NO,15,,,Data Universal Numbering System (DUNS)
+vendors,Vendor,defense_vendors,tax_id,CharField,NO,NO,30,,,Federal Employer Identification Number (FEIN/EIN)
+vendors,Vendor,defense_vendors,business_type,CharField,NO,NO,30,,LARGE_PRIME=Large Prime Defense Contractor; SMALL_BUSINESS=Small Business; SDVOSB=Service-Disabled Veteran-Owned Small Business; VOSB=Veteran-Owned Small Business; WOSB=Women-Owned Small Business; SDB_8A=Small Disadvantaged Business (8a); HUBZONE=HUBZone Certified Enterprise,
+vendors,Vendor,defense_vendors,facility_clearance,CharField,NO,NO,30,,UNCLASSIFIED=Unclassified; CONFIDENTIAL=Confidential; SECRET=Secret (FCL); TOP_SECRET=Top Secret (FCL); TOP_SECRET_SCI=Top Secret / SCI (FCL),Defense Counterintelligence and Security Agency (DCSA) Facility Security Clearance
+vendors,Vendor,defense_vendors,cmmc_level,CharField,NO,NO,20,,NONE=Not Certified; LEVEL_1=CMMC Level 1 (Foundational - FCI); LEVEL_2=CMMC Level 2 (Advanced - CUI / NIST SP 800-171); LEVEL_3=CMMC Level 3 (Expert - NIST SP 800-172),
+vendors,Vendor,defense_vendors,is_itar_registered,BooleanField,NO,NO,,,,International Traffic in Arms Regulations registration with DDTC
+vendors,Vendor,defense_vendors,naics_codes,CharField,NO,NO,255,,,"Primary NAICS codes (comma-separated, e.g., 336411 Aircraft Mfg, 541330 Engineering)"
+vendors,Vendor,defense_vendors,primary_contact_name,CharField,NO,NO,150,,,
+vendors,Vendor,defense_vendors,primary_contact_email,CharField,NO,NO,254,,,
+vendors,Vendor,defense_vendors,primary_contact_phone,CharField,NO,NO,40,,,
+vendors,Vendor,defense_vendors,address_line1,CharField,NO,NO,255,,,
+vendors,Vendor,defense_vendors,city,CharField,NO,NO,100,,,
+vendors,Vendor,defense_vendors,state,CharField,NO,NO,50,,,
+vendors,Vendor,defense_vendors,postal_code,CharField,NO,NO,20,,,
+vendors,Vendor,defense_vendors,country,CharField,NO,NO,100,,,
+vendors,Vendor,defense_vendors,capabilities_statement,TextField,NO,NO,,,,"Overview of defense manufacturing, aerospace engineering, R&D, or cyber capabilities."
+vendors,Vendor,defense_vendors,status,CharField,NO,NO,30,,PENDING_REVIEW=Pending Compliance Review; ACTIVE_CLEARED=Active / Cleared; PROBATION=Conditional / Probation; SUSPENDED=Suspended; DEBARRED=Debarred / Ineligible,
+vendors,Vendor,defense_vendors,debarred_reason,TextField,NO,NO,,,,FAR 9.4 debarment or suspension rationale
+vendors,Vendor,defense_vendors,created_at,DateTimeField,NO,NO,,,,
+vendors,Vendor,defense_vendors,updated_at,DateTimeField,NO,NO,,,,
+vendors,VendorEvaluation,defense_vendor_evaluations,id,BigAutoField,NO,YES,,,,
+vendors,VendorEvaluation,defense_vendor_evaluations,vendor,ForeignKey,NO,NO,,defense_vendors,,
+vendors,VendorEvaluation,defense_vendor_evaluations,contract,ForeignKey,YES,NO,,defense_contracts,,
+vendors,VendorEvaluation,defense_vendor_evaluations,evaluation_period_start,DateField,NO,NO,,,,
+vendors,VendorEvaluation,defense_vendor_evaluations,evaluation_period_end,DateField,NO,NO,,,,
+vendors,VendorEvaluation,defense_vendor_evaluations,quality_rating,PositiveSmallIntegerField,NO,NO,,,1=1 - Unsatisfactory; 2=2 - Marginal; 3=3 - Satisfactory; 4=4 - Very Good; 5=5 - Exceptional,
+vendors,VendorEvaluation,defense_vendor_evaluations,schedule_rating,PositiveSmallIntegerField,NO,NO,,,1=1 - Unsatisfactory; 2=2 - Marginal; 3=3 - Satisfactory; 4=4 - Very Good; 5=5 - Exceptional,
+vendors,VendorEvaluation,defense_vendor_evaluations,cost_control_rating,PositiveSmallIntegerField,NO,NO,,,1=1 - Unsatisfactory; 2=2 - Marginal; 3=3 - Satisfactory; 4=4 - Very Good; 5=5 - Exceptional,
+vendors,VendorEvaluation,defense_vendor_evaluations,management_rating,PositiveSmallIntegerField,NO,NO,,,1=1 - Unsatisfactory; 2=2 - Marginal; 3=3 - Satisfactory; 4=4 - Very Good; 5=5 - Exceptional,
+vendors,VendorEvaluation,defense_vendor_evaluations,regulatory_compliance_rating,PositiveSmallIntegerField,NO,NO,,,1=1 - Unsatisfactory; 2=2 - Marginal; 3=3 - Satisfactory; 4=4 - Very Good; 5=5 - Exceptional,
+vendors,VendorEvaluation,defense_vendor_evaluations,overall_score,DecimalField,NO,NO,,,,
+vendors,VendorEvaluation,defense_vendor_evaluations,evaluator,ForeignKey,YES,NO,,defense_users,,
+vendors,VendorEvaluation,defense_vendor_evaluations,evaluator_notes,TextField,NO,NO,,,,Detailed CPARS narrative justifying ratings
+vendors,VendorEvaluation,defense_vendor_evaluations,created_at,DateTimeField,NO,NO,,,,
+vendors,VendorDocument,defense_vendor_documents,id,BigAutoField,NO,YES,,,,
+vendors,VendorDocument,defense_vendor_documents,vendor,ForeignKey,NO,NO,,defense_vendors,,
+vendors,VendorDocument,defense_vendor_documents,title,CharField,NO,NO,255,,,
+vendors,VendorDocument,defense_vendor_documents,doc_type,CharField,NO,NO,40,,CAPABILITY_BRIEF=Defense Capability Briefing; SECURITY_ACCREDITATION=DCSA Facility Clearance Letter; ISO_AS9100=AS9100D / ISO 9001 Quality Certificate; SAM_REGISTRATION=SAM.gov Active Registration Extract; TAX_W9=IRS Form W-9 / Tax ID Verification; CYBER_CMMC=CMMC 2.0 Assessment Verification; OTHER=Other Compliance Document,
+vendors,VendorDocument,defense_vendor_documents,document_file,FileField,YES,NO,100,,,
+vendors,VendorDocument,defense_vendor_documents,external_url,CharField,NO,NO,200,,,Secure DoD document repository URL or e-vault link
+vendors,VendorDocument,defense_vendor_documents,expiration_date,DateField,YES,NO,,,,
+vendors,VendorDocument,defense_vendor_documents,is_verified,BooleanField,NO,NO,,,,
+vendors,VendorDocument,defense_vendor_documents,uploaded_at,DateTimeField,NO,NO,,,,
+procurement,ProcurementPlan,defense_procurement_plans,id,BigAutoField,NO,YES,,,,
+procurement,ProcurementPlan,defense_procurement_plans,plan_number,CharField,NO,NO,50,,,e.g. PP-FY26-AFMC-001
+procurement,ProcurementPlan,defense_procurement_plans,title,CharField,NO,NO,255,,,
+procurement,ProcurementPlan,defense_procurement_plans,fiscal_year,PositiveIntegerField,NO,NO,,,,
+procurement,ProcurementPlan,defense_procurement_plans,agency_branch,CharField,NO,NO,150,,,"Service branch, commands, or defense agency"
+procurement,ProcurementPlan,defense_procurement_plans,estimated_budget,DecimalField,NO,NO,,,,
+procurement,ProcurementPlan,defense_procurement_plans,approved_budget,DecimalField,NO,NO,,,,
+procurement,ProcurementPlan,defense_procurement_plans,strategy_summary,TextField,NO,NO,,,,"Acquisition strategy, risk management, and competitive approach"
+procurement,ProcurementPlan,defense_procurement_plans,target_quarter,CharField,NO,NO,10,,Q1=FY Q1; Q2=FY Q2; Q3=FY Q3; Q4=FY Q4,
+procurement,ProcurementPlan,defense_procurement_plans,status,CharField,NO,NO,30,,DRAFT=Draft; SUBMITTED=Submitted for Branch Approval; APPROVED=Approved / Funded; ACTIVE=Active Procurement; COMPLETED=Completed; CANCELLED=Cancelled,
+procurement,ProcurementPlan,defense_procurement_plans,created_by,ForeignKey,YES,NO,,defense_users,,
+procurement,ProcurementPlan,defense_procurement_plans,created_at,DateTimeField,NO,NO,,,,
+procurement,ProcurementPlan,defense_procurement_plans,updated_at,DateTimeField,NO,NO,,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,id,BigAutoField,NO,YES,,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,requisition_number,CharField,NO,NO,50,,,e.g. REQ-2026-0412
+procurement,PurchaseRequisition,defense_purchase_requisitions,plan,ForeignKey,YES,NO,,defense_procurement_plans,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,title,CharField,NO,NO,255,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,department_or_unit,CharField,NO,NO,150,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,requestor,ForeignKey,YES,NO,,defense_users,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,priority,CharField,NO,NO,30,,ROUTINE=Routine (Priority 05-15); PRIORITY=High Priority (Priority 02-04); URGENT=Urgent Operational Need (UON / Priority 01),
+procurement,PurchaseRequisition,defense_purchase_requisitions,estimated_cost,DecimalField,NO,NO,,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,accounting_code,CharField,NO,NO,100,,,Defense Accounting Line of Effort / ACRN / Line of Accounting (LOA)
+procurement,PurchaseRequisition,defense_purchase_requisitions,justification,TextField,NO,NO,,,,Mission operational need statement and justification
+procurement,PurchaseRequisition,defense_purchase_requisitions,required_delivery_date,DateField,NO,NO,,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,status,CharField,NO,NO,30,,DRAFT=Draft; PENDING_APPROVAL=Pending Leadership Approval; APPROVED=Approved for Solicitation; REJECTED=Returned / Disapproved; SOLICITATION_ISSUED=Solicitation Issued; CLOSED=Fulfilled & Closed,
+procurement,PurchaseRequisition,defense_purchase_requisitions,created_at,DateTimeField,NO,NO,,,,
+procurement,PurchaseRequisition,defense_purchase_requisitions,updated_at,DateTimeField,NO,NO,,,,
+procurement,RequisitionItem,defense_requisition_items,id,BigAutoField,NO,YES,,,,
+procurement,RequisitionItem,defense_requisition_items,requisition,ForeignKey,NO,NO,,defense_purchase_requisitions,,
+procurement,RequisitionItem,defense_requisition_items,item_number,PositiveIntegerField,NO,NO,,,,
+procurement,RequisitionItem,defense_requisition_items,part_number,CharField,NO,NO,100,,,NSN (National Stock Number) or MFR Part #
+procurement,RequisitionItem,defense_requisition_items,description,TextField,NO,NO,,,,
+procurement,RequisitionItem,defense_requisition_items,quantity,DecimalField,NO,NO,,,,
+procurement,RequisitionItem,defense_requisition_items,unit_of_measure,CharField,NO,NO,20,,,
+procurement,RequisitionItem,defense_requisition_items,estimated_unit_price,DecimalField,NO,NO,,,,
+procurement,RequisitionItem,defense_requisition_items,estimated_total,DecimalField,NO,NO,,,,
+procurement,Solicitation,defense_solicitations,id,BigAutoField,NO,YES,,,,
+procurement,Solicitation,defense_solicitations,solicitation_number,CharField,NO,NO,50,,,e.g. W911QX-26-R-0045
+procurement,Solicitation,defense_solicitations,requisition,ForeignKey,YES,NO,,defense_purchase_requisitions,,
+procurement,Solicitation,defense_solicitations,title,CharField,NO,NO,255,,,
+procurement,Solicitation,defense_solicitations,solicitation_type,CharField,NO,NO,20,,RFP=Request for Proposal (FAR Part 15); RFQ=Request for Quotation (FAR Part 13); IFB=Invitation for Bids (FAR Part 14); IDIQ=Indefinite Delivery / Indefinite Quantity (FAR 16.5); OTA=Other Transaction Authority (10 U.S.C. 4022),
+procurement,Solicitation,defense_solicitations,set_aside_type,CharField,NO,NO,30,,NONE=Full and Open Competition (Unrestricted); SMALL_BUSINESS=Total Small Business Set-Aside; SDVOSB=Service-Disabled Veteran-Owned Set-Aside; WOSB=Women-Owned Small Business Set-Aside; SDB_8A=8(a) Business Development Program Direct/Competitive; HUBZONE=HUBZone Set-Aside,
+procurement,Solicitation,defense_solicitations,classification_required,CharField,NO,NO,30,,UNCLASSIFIED=Unclassified; CONFIDENTIAL=Confidential; SECRET=Secret; TOP_SECRET=Top Secret; TOP_SECRET_SCI=Top Secret / SCI,
+procurement,Solicitation,defense_solicitations,naics_code,CharField,NO,NO,30,,,
+procurement,Solicitation,defense_solicitations,issue_date,DateField,NO,NO,,,,
+procurement,Solicitation,defense_solicitations,closing_date,DateTimeField,NO,NO,,,,
+procurement,Solicitation,defense_solicitations,statement_of_work,TextField,NO,NO,,,,Detailed Statement of Work (SOW) / Performance Work Statement (PWS)
+procurement,Solicitation,defense_solicitations,evaluation_criteria,TextField,NO,NO,,,,Section M - Evaluation Factors for Award (e.g. Best Value Tradeoff)
+procurement,Solicitation,defense_solicitations,contracting_officer,ForeignKey,YES,NO,,defense_users,,
+procurement,Solicitation,defense_solicitations,status,CharField,NO,NO,30,,DRAFT=Draft SOW / Prep; PUBLISHED=Published / Open for Proposals; EVALUATION=Under Source Selection Evaluation; AWARDED=Contract Awarded; CANCELLED=Cancelled,
+procurement,Solicitation,defense_solicitations,created_at,DateTimeField,NO,NO,,,,
+procurement,Solicitation,defense_solicitations,updated_at,DateTimeField,NO,NO,,,,
+procurement,BidProposal,defense_bid_proposals,id,BigAutoField,NO,YES,,,,
+procurement,BidProposal,defense_bid_proposals,solicitation,ForeignKey,NO,NO,,defense_solicitations,,
+procurement,BidProposal,defense_bid_proposals,vendor,ForeignKey,NO,NO,,defense_vendors,,
+procurement,BidProposal,defense_bid_proposals,proposal_reference,CharField,NO,NO,60,,,Vendor internal reference (e.g. APEX-PR-2026-99)
+procurement,BidProposal,defense_bid_proposals,proposed_amount,DecimalField,NO,NO,,,,
+procurement,BidProposal,defense_bid_proposals,technical_proposal_summary,TextField,NO,NO,,,,Executive summary of technical approach and system architecture
+procurement,BidProposal,defense_bid_proposals,compliance_certification,BooleanField,NO,NO,,,,"Certifies FAR/DFARS compliance, Section 889 compliance, and clean debarment status"
+procurement,BidProposal,defense_bid_proposals,submission_date,DateTimeField,NO,NO,,,,
+procurement,BidProposal,defense_bid_proposals,technical_score,DecimalField,YES,NO,,,,
+procurement,BidProposal,defense_bid_proposals,past_performance_score,DecimalField,YES,NO,,,,
+procurement,BidProposal,defense_bid_proposals,price_score,DecimalField,YES,NO,,,,
+procurement,BidProposal,defense_bid_proposals,total_evaluation_score,DecimalField,YES,NO,,,,
+procurement,BidProposal,defense_bid_proposals,status,CharField,NO,NO,30,,SUBMITTED=Submitted; UNDER_REVIEW=Under Technical & Cost Review; SHORTLISTED=Competitive Range / Shortlisted; SELECTED_FOR_AWARD=Selected for Contract Award; REJECTED=Unsuccessful Offeror,
+procurement,BidProposal,defense_bid_proposals,evaluator_notes,TextField,NO,NO,,,,Source Selection Evaluation Board (SSEB) findings
+contracts,Contract,defense_contracts,id,BigAutoField,NO,YES,,,,
+contracts,Contract,defense_contracts,contract_number,CharField,NO,NO,60,,,Standard DoD Procurement Instrument Identifier (PIID) e.g. FA8650-26-C-1042
+contracts,Contract,defense_contracts,title,CharField,NO,NO,255,,,
+contracts,Contract,defense_contracts,contract_type,CharField,NO,NO,15,,FFP=Firm-Fixed-Price (FFP / FAR 16.202); CPFF=Cost-Plus-Fixed-Fee (CPFF / FAR 16.306); TM=Time-and-Materials (T&M / FAR 16.601); CPIF=Cost-Plus-Incentive-Fee (CPIF / FAR 16.405); IDIQ=Indefinite-Delivery / Indefinite-Quantity (IDIQ / FAR 16.5),
+contracts,Contract,defense_contracts,solicitation,ForeignKey,YES,NO,,defense_solicitations,,
+contracts,Contract,defense_contracts,requisition,ForeignKey,YES,NO,,defense_purchase_requisitions,,
+contracts,Contract,defense_contracts,vendor,ForeignKey,NO,NO,,defense_vendors,,
+contracts,Contract,defense_contracts,contracting_officer,ForeignKey,YES,NO,,defense_users,,Warranted Contracting Officer (KO)
+contracts,Contract,defense_contracts,program_manager,ForeignKey,YES,NO,,defense_users,,Government Program Manager (PM) / COR
+contracts,Contract,defense_contracts,security_classification,CharField,NO,NO,30,,UNCLASSIFIED=Unclassified // CUI; CONFIDENTIAL=Confidential; SECRET=Secret; TOP_SECRET=Top Secret; TOP_SECRET_SCI=Top Secret / SCI,
+contracts,Contract,defense_contracts,total_contract_value,DecimalField,NO,NO,,,,Total ceiling or negotiated value
+contracts,Contract,defense_contracts,obligated_amount,DecimalField,NO,NO,,,,Total funds legally obligated to date
+contracts,Contract,defense_contracts,invoiced_amount,DecimalField,NO,NO,,,,Cumulative total submitted on invoices
+contracts,Contract,defense_contracts,paid_amount,DecimalField,NO,NO,,,,Cumulative total disbursed to vendor
+contracts,Contract,defense_contracts,effective_date,DateField,NO,NO,,,,
+contracts,Contract,defense_contracts,target_completion_date,DateField,NO,NO,,,,
+contracts,Contract,defense_contracts,actual_completion_date,DateField,YES,NO,,,,
+contracts,Contract,defense_contracts,special_provisions,TextField,NO,NO,,,,"DFARS 252.204-7012 (Safeguarding CDI), ITAR, FAR 52.204-21, CMMC compliance clauses"
+contracts,Contract,defense_contracts,status,CharField,NO,NO,30,,DRAFT=Drafting; UNDER_REVIEW=Legal & Contracting Review; PENDING_AWARD=Pending Formal Award Signature; ACTIVE=Active / In-Execution; AMENDMENT_PENDING=Amendment Pending; ON_HOLD=Suspended / Stop Work Order; COMPLETED=Completed / Closeout in Progress; CLOSED_OUT=Closed Out (Final DCMA/DCAA Audit Complete); TERMINATED=Terminated (Convenience or Default),
+contracts,Contract,defense_contracts,closeout_date,DateField,YES,NO,,,,
+contracts,Contract,defense_contracts,closeout_notes,TextField,NO,NO,,,,"Final inventory, patent clearance, and de-obligation notes"
+contracts,Contract,defense_contracts,created_at,DateTimeField,NO,NO,,,,
+contracts,Contract,defense_contracts,updated_at,DateTimeField,NO,NO,,,,
+contracts,ContractLineItem,defense_contract_clins,id,BigAutoField,NO,YES,,,,
+contracts,ContractLineItem,defense_contract_clins,contract,ForeignKey,NO,NO,,defense_contracts,,
+contracts,ContractLineItem,defense_contract_clins,clin_number,CharField,NO,NO,20,,,"4-digit standard DoD CLIN (e.g. 0001, 0002)"
+contracts,ContractLineItem,defense_contract_clins,title,CharField,NO,NO,255,,,
+contracts,ContractLineItem,defense_contract_clins,description,TextField,NO,NO,,,,
+contracts,ContractLineItem,defense_contract_clins,clin_type,CharField,NO,NO,30,,SUPPLIES=Hardware & Supplies; SERVICES=Technical Services; R_AND_D=Research & Development; DATA_CDRL=Contract Data Requirements List (CDRL); TRAVEL_ODC=Travel & Other Direct Costs (ODC),
+contracts,ContractLineItem,defense_contract_clins,quantity,DecimalField,NO,NO,,,,
+contracts,ContractLineItem,defense_contract_clins,unit_of_measure,CharField,NO,NO,20,,,
+contracts,ContractLineItem,defense_contract_clins,unit_price,DecimalField,NO,NO,,,,
+contracts,ContractLineItem,defense_contract_clins,total_price,DecimalField,NO,NO,,,,
+contracts,ContractLineItem,defense_contract_clins,funding_code,CharField,NO,NO,100,,,Accounting Classification Reference Number (ACRN) / LOA
+contracts,ContractLineItem,defense_contract_clins,is_funded,BooleanField,NO,NO,,,,
+contracts,ContractAmendment,defense_contract_amendments,id,BigAutoField,NO,YES,,,,
+contracts,ContractAmendment,defense_contract_amendments,contract,ForeignKey,NO,NO,,defense_contracts,,
+contracts,ContractAmendment,defense_contract_amendments,amendment_number,CharField,NO,NO,30,,,"e.g. P00001, P00002 or A00001"
+contracts,ContractAmendment,defense_contract_amendments,amendment_type,CharField,NO,NO,30,,ADMINISTRATIVE=Administrative Modification; SUPPLEMENTAL=Bilateral Supplemental Agreement (P-Series); CHANGE_ORDER=Unilateral Change Order; FUNDING_ACTION=Incremental Funding De-obligation / Obligation; EXERCISE_OPTION=Exercise of Contract Option Period; TERMINATION=Partial or Total Termination,
+contracts,ContractAmendment,defense_contract_amendments,effective_date,DateField,NO,NO,,,,
+contracts,ContractAmendment,defense_contract_amendments,value_change,DecimalField,NO,NO,,,,Net dollar amount added (positive) or de-obligated (negative)
+contracts,ContractAmendment,defense_contract_amendments,revised_completion_date,DateField,YES,NO,,,,
+contracts,ContractAmendment,defense_contract_amendments,scope_description,TextField,NO,NO,,,,"Description of changes in scope, specifications, or terms"
+contracts,ContractAmendment,defense_contract_amendments,justification,TextField,NO,NO,,,,
+contracts,ContractAmendment,defense_contract_amendments,approved_by,ForeignKey,YES,NO,,defense_users,,
+contracts,ContractAmendment,defense_contract_amendments,is_executed,BooleanField,NO,NO,,,,
+contracts,ContractAmendment,defense_contract_amendments,created_at,DateTimeField,NO,NO,,,,
+contracts,ContractMilestone,defense_contract_milestones,id,BigAutoField,NO,YES,,,,
+contracts,ContractMilestone,defense_contract_milestones,contract,ForeignKey,NO,NO,,defense_contracts,,
+contracts,ContractMilestone,defense_contract_milestones,milestone_code,CharField,NO,NO,30,,,e.g. CDR-MS-01 (Critical Design Review)
+contracts,ContractMilestone,defense_contract_milestones,title,CharField,NO,NO,255,,,
+contracts,ContractMilestone,defense_contract_milestones,due_date,DateField,NO,NO,,,,
+contracts,ContractMilestone,defense_contract_milestones,deliverable_description,TextField,NO,NO,,,,"Technical data package, hardware prototype, test report, etc."
+contracts,ContractMilestone,defense_contract_milestones,associated_value,DecimalField,NO,NO,,,,
+contracts,ContractMilestone,defense_contract_milestones,status,CharField,NO,NO,30,,SCHEDULED=Scheduled; IN_PROGRESS=In Progress; SUBMITTED=Submitted for Acceptance; ACCEPTED=Accepted & Approved; REVISE=Returned for Rework,
+contracts,ContractMilestone,defense_contract_milestones,acceptance_date,DateField,YES,NO,,,,
+contracts,ContractMilestone,defense_contract_milestones,accepted_by,ForeignKey,YES,NO,,defense_users,,
+orders,PurchaseOrder,defense_purchase_orders,id,BigAutoField,NO,YES,,,,
+orders,PurchaseOrder,defense_purchase_orders,po_number,CharField,NO,NO,50,,,e.g. PO-2026-0108
+orders,PurchaseOrder,defense_purchase_orders,contract,ForeignKey,NO,NO,,defense_contracts,,
+orders,PurchaseOrder,defense_purchase_orders,vendor,ForeignKey,NO,NO,,defense_vendors,,
+orders,PurchaseOrder,defense_purchase_orders,issue_date,DateField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,delivery_deadline,DateField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,fob_point,CharField,NO,NO,20,,ORIGIN=F.O.B. Origin (Vendor Facility); DESTINATION=F.O.B. Destination (Government Depot),
+orders,PurchaseOrder,defense_purchase_orders,shipping_address,TextField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,billing_address,TextField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,total_amount,DecimalField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,issued_by,ForeignKey,YES,NO,,defense_users,,
+orders,PurchaseOrder,defense_purchase_orders,status,CharField,NO,NO,30,,DRAFT=Draft; ISSUED=Issued to Vendor; ACKNOWLEDGED=Acknowledged by Vendor; PARTIALLY_FULFILLED=Partially Received; FULFILLED=Fully Received & Inspected; CANCELLED=Cancelled,
+orders,PurchaseOrder,defense_purchase_orders,special_instructions,TextField,NO,NO,,,,"ITAR markings, packaging spec MIL-STD-2073, etc."
+orders,PurchaseOrder,defense_purchase_orders,created_at,DateTimeField,NO,NO,,,,
+orders,PurchaseOrder,defense_purchase_orders,updated_at,DateTimeField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,id,BigAutoField,NO,YES,,,,
+orders,POLineItem,defense_po_line_items,po,ForeignKey,NO,NO,,defense_purchase_orders,,
+orders,POLineItem,defense_po_line_items,item_number,PositiveIntegerField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,clin,ForeignKey,YES,NO,,defense_contract_clins,,
+orders,POLineItem,defense_po_line_items,description,TextField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,quantity_ordered,DecimalField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,quantity_received,DecimalField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,unit_price,DecimalField,NO,NO,,,,
+orders,POLineItem,defense_po_line_items,total_price,DecimalField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,id,BigAutoField,NO,YES,,,,
+orders,ReceivingReport,defense_receiving_reports,report_number,CharField,NO,NO,50,,,e.g. DD250-2026-0089
+orders,ReceivingReport,defense_receiving_reports,purchase_order,ForeignKey,NO,NO,,defense_purchase_orders,,
+orders,ReceivingReport,defense_receiving_reports,inspection_location,CharField,NO,NO,200,,,
+orders,ReceivingReport,defense_receiving_reports,received_date,DateField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,quantity_accepted,DecimalField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,quantity_rejected,DecimalField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,rejection_reason,TextField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,conforms_to_spec,BooleanField,NO,NO,,,,Items meet Military Specifications / Statement of Work conformance
+orders,ReceivingReport,defense_receiving_reports,inspector_officer,ForeignKey,YES,NO,,defense_users,,DCMA QA Specialist or Military Receiving Officer
+orders,ReceivingReport,defense_receiving_reports,dd_form_250_certified,BooleanField,NO,NO,,,,Official DD Form 250 certification verified
+orders,ReceivingReport,defense_receiving_reports,notes,TextField,NO,NO,,,,
+orders,ReceivingReport,defense_receiving_reports,created_at,DateTimeField,NO,NO,,,,
+invoices,Invoice,defense_invoices,id,BigAutoField,NO,YES,,,,
+invoices,Invoice,defense_invoices,invoice_number,CharField,NO,NO,60,,,Vendor billing invoice number
+invoices,Invoice,defense_invoices,contract,ForeignKey,NO,NO,,defense_contracts,,
+invoices,Invoice,defense_invoices,purchase_order,ForeignKey,YES,NO,,defense_purchase_orders,,
+invoices,Invoice,defense_invoices,vendor,ForeignKey,NO,NO,,defense_vendors,,
+invoices,Invoice,defense_invoices,invoice_date,DateField,NO,NO,,,,
+invoices,Invoice,defense_invoices,due_date,DateField,NO,NO,,,,Net 30 compliance per Prompt Payment Act (5 CFR 1315)
+invoices,Invoice,defense_invoices,amount_billed,DecimalField,NO,NO,,,,
+invoices,Invoice,defense_invoices,three_way_match_status,CharField,NO,NO,30,,PENDING=Pending 3-Way Match Validation; MATCHED_VALID=3-Way Match Verified (Contract + PO + DD250); VARIANCE_DETECTED=Variance Detected (Quantity or Price Mismatch); MANUALLY_OVERRIDDEN=Contracting Officer Exception Override,
+invoices,Invoice,defense_invoices,variance_amount,DecimalField,NO,NO,,,,
+invoices,Invoice,defense_invoices,variance_details,TextField,NO,NO,,,,
+invoices,Invoice,defense_invoices,status,CharField,NO,NO,30,,SUBMITTED=Submitted via Vendor Portal; UNDER_REVIEW=Finance / DCAA Review; MATCHED=3-Way Match Passed; APPROVED_FOR_PAYMENT=Approved for Payment Disbursal; REJECTED=Rejected / Returned to Vendor; PAID=Disbursed / Paid,
+invoices,Invoice,defense_invoices,wawf_tracking_id,CharField,NO,NO,60,,,PIEE / Wide Area Workflow (WAWF) Receiving Report & Invoice ID
+invoices,Invoice,defense_invoices,rejection_reason,TextField,NO,NO,,,,
+invoices,Invoice,defense_invoices,submitted_by,ForeignKey,YES,NO,,defense_users,,
+invoices,Invoice,defense_invoices,approved_by,ForeignKey,YES,NO,,defense_users,,
+invoices,Invoice,defense_invoices,created_at,DateTimeField,NO,NO,,,,
+invoices,Invoice,defense_invoices,updated_at,DateTimeField,NO,NO,,,,
+invoices,InvoiceLineItem,defense_invoice_line_items,id,BigAutoField,NO,YES,,,,
+invoices,InvoiceLineItem,defense_invoice_line_items,invoice,ForeignKey,NO,NO,,defense_invoices,,
+invoices,InvoiceLineItem,defense_invoice_line_items,po_item,ForeignKey,YES,NO,,defense_po_line_items,,
+invoices,InvoiceLineItem,defense_invoice_line_items,clin,ForeignKey,YES,NO,,defense_contract_clins,,
+invoices,InvoiceLineItem,defense_invoice_line_items,description,TextField,NO,NO,,,,
+invoices,InvoiceLineItem,defense_invoice_line_items,quantity_billed,DecimalField,NO,NO,,,,
+invoices,InvoiceLineItem,defense_invoice_line_items,unit_price,DecimalField,NO,NO,,,,
+invoices,InvoiceLineItem,defense_invoice_line_items,total_price,DecimalField,NO,NO,,,,
+payments,PaymentVoucher,defense_payment_vouchers,id,BigAutoField,NO,YES,,,,
+payments,PaymentVoucher,defense_payment_vouchers,voucher_number,CharField,NO,NO,50,,,Standard DoD Standard Disbursing Voucher # e.g. PV-2026-0319
+payments,PaymentVoucher,defense_payment_vouchers,invoice,ForeignKey,NO,NO,,defense_invoices,,
+payments,PaymentVoucher,defense_payment_vouchers,amount,DecimalField,NO,NO,,,,
+payments,PaymentVoucher,defense_payment_vouchers,payment_date,DateField,NO,NO,,,,
+payments,PaymentVoucher,defense_payment_vouchers,payment_method,CharField,NO,NO,30,,EFT_ACH=Electronic Funds Transfer (DoD ACH / FedNow); FEDWIRE=Federal Reserve Fedwire Transfer; TREASURY_CHECK=U.S. Department of the Treasury Warrant Check,
+payments,PaymentVoucher,defense_payment_vouchers,trace_number,CharField,NO,NO,100,,,Federal Reserve Fedwire IMAD/OMAD or ACH Trace ID
+payments,PaymentVoucher,defense_payment_vouchers,disbursing_station_symbol,CharField,NO,NO,30,,,Disbursing Station Symbol Number (DSSN) per DoD FMR
+payments,PaymentVoucher,defense_payment_vouchers,status,CharField,NO,NO,30,,SCHEDULED=Scheduled in DFAS Pay System; PROCESSING=Processing with Treasury; DISBURSED=Disbursed / Paid in Full; FAILED=ACH Return / Payment Failed; CANCELLED=Cancelled,
+payments,PaymentVoucher,defense_payment_vouchers,authorized_by,ForeignKey,YES,NO,,defense_users,,
+payments,PaymentVoucher,defense_payment_vouchers,notes,TextField,NO,NO,,,,
+payments,PaymentVoucher,defense_payment_vouchers,created_at,DateTimeField,NO,NO,,,,
+payments,BudgetLedger,defense_budget_ledger,id,BigAutoField,NO,YES,,,,
+payments,BudgetLedger,defense_budget_ledger,fiscal_year,PositiveIntegerField,NO,NO,,,,
+payments,BudgetLedger,defense_budget_ledger,account_code,CharField,NO,NO,100,,,e.g. AF-3600-RDTE-CYBER
+payments,BudgetLedger,defense_budget_ledger,title,CharField,NO,NO,255,,,
+payments,BudgetLedger,defense_budget_ledger,agency_component,CharField,NO,NO,100,,,
+payments,BudgetLedger,defense_budget_ledger,total_appropriation,DecimalField,NO,NO,,,,
+payments,BudgetLedger,defense_budget_ledger,committed_amount,DecimalField,NO,NO,,,,
+payments,BudgetLedger,defense_budget_ledger,obligated_amount,DecimalField,NO,NO,,,,
+payments,BudgetLedger,defense_budget_ledger,disbursed_amount,DecimalField,NO,NO,,,,
+approvals,ApprovalRequest,defense_approval_requests,id,BigAutoField,NO,YES,,,,
+approvals,ApprovalRequest,defense_approval_requests,entity_type,CharField,NO,NO,40,,REQUISITION=Purchase Requisition; SOLICITATION=RFP / Solicitation Award; CONTRACT=Defense Contract Award; AMENDMENT=Contract Modification / Amendment; PURCHASE_ORDER=Purchase Order; INVOICE=Vendor Invoice,
+approvals,ApprovalRequest,defense_approval_requests,entity_id,PositiveIntegerField,NO,NO,,,,Primary key of referenced entity
+approvals,ApprovalRequest,defense_approval_requests,entity_identifier,CharField,NO,NO,100,,,"e.g. REQ-2026-0412, FA8650-26-C-1042"
+approvals,ApprovalRequest,defense_approval_requests,title,CharField,NO,NO,255,,,
+approvals,ApprovalRequest,defense_approval_requests,urgency,CharField,NO,NO,20,,ROUTINE=Routine; PRIORITY=Priority; URGENT=Flash / Urgent Operational Need,
+approvals,ApprovalRequest,defense_approval_requests,current_step,PositiveIntegerField,NO,NO,,,,
+approvals,ApprovalRequest,defense_approval_requests,total_steps,PositiveIntegerField,NO,NO,,,,
+approvals,ApprovalRequest,defense_approval_requests,status,CharField,NO,NO,30,,PENDING=Pending Multi-Level Approval; APPROVED=Approved & Authorized; REJECTED=Disapproved / Rejected; RETURNED=Returned for Revision,
+approvals,ApprovalRequest,defense_approval_requests,requested_by,ForeignKey,YES,NO,,defense_users,,
+approvals,ApprovalRequest,defense_approval_requests,final_decision_date,DateTimeField,YES,NO,,,,
+approvals,ApprovalRequest,defense_approval_requests,created_at,DateTimeField,NO,NO,,,,
+approvals,ApprovalRequest,defense_approval_requests,updated_at,DateTimeField,NO,NO,,,,
+approvals,ApprovalStep,defense_approval_steps,id,BigAutoField,NO,YES,,,,
+approvals,ApprovalStep,defense_approval_steps,request,ForeignKey,NO,NO,,defense_approval_requests,,
+approvals,ApprovalStep,defense_approval_steps,step_number,PositiveIntegerField,NO,NO,,,,
+approvals,ApprovalStep,defense_approval_steps,step_name,CharField,NO,NO,150,,,"e.g. Technical Director Review, Legal Counsel, Comptroller"
+approvals,ApprovalStep,defense_approval_steps,required_role,CharField,NO,NO,50,,,
+approvals,ApprovalStep,defense_approval_steps,assigned_user,ForeignKey,YES,NO,,defense_users,,
+approvals,ApprovalStep,defense_approval_steps,decision,CharField,NO,NO,20,,PENDING=Pending Decision; APPROVED=Approved; REJECTED=Disapproved; RETURNED=Returned for Revision,
+approvals,ApprovalStep,defense_approval_steps,comments,TextField,NO,NO,,,,
+approvals,ApprovalStep,defense_approval_steps,actioned_by,ForeignKey,YES,NO,,defense_users,,
+approvals,ApprovalStep,defense_approval_steps,actioned_at,DateTimeField,YES,NO,,,,
+notifications,Notification,defense_notifications,id,BigAutoField,NO,YES,,,,
+notifications,Notification,defense_notifications,recipient,ForeignKey,NO,NO,,defense_users,,
+notifications,Notification,defense_notifications,title,CharField,NO,NO,255,,,
+notifications,Notification,defense_notifications,message,TextField,NO,NO,,,,
+notifications,Notification,defense_notifications,level,CharField,NO,NO,20,,INFO=Information; SUCCESS=Success; WARNING=Warning / Notice; DANGER=Critical / Urgent,
+notifications,Notification,defense_notifications,link_url,CharField,NO,NO,255,,,
+notifications,Notification,defense_notifications,is_read,BooleanField,NO,NO,,,,
+notifications,Notification,defense_notifications,created_at,DateTimeField,NO,NO,,,,
+audit,AuditLog,defense_audit_logs,id,BigAutoField,NO,YES,,,,
+audit,AuditLog,defense_audit_logs,timestamp,DateTimeField,NO,NO,,,,
+audit,AuditLog,defense_audit_logs,user,ForeignKey,YES,NO,,defense_users,,
+audit,AuditLog,defense_audit_logs,username_cache,CharField,NO,NO,150,,,
+audit,AuditLog,defense_audit_logs,action,CharField,NO,NO,30,,LOGIN=User Authentication Success; LOGOUT=User Logout; LOGIN_FAILED=Failed Authentication Attempt; CREATE=Entity Created; UPDATE=Entity Modified; DELETE=Entity Removed; STATUS_CHANGE=Lifecycle Status Transition; APPROVE=Workflow Authorization Approved; REJECT=Workflow Authorization Rejected; DISBURSE=Treasury / DFAS Disbursement Executed; SECURITY_ALERT=Security or Compliance Anomaly Flagged,
+audit,AuditLog,defense_audit_logs,entity_type,CharField,NO,NO,100,,,
+audit,AuditLog,defense_audit_logs,entity_id,CharField,NO,NO,100,,,
+audit,AuditLog,defense_audit_logs,entity_repr,CharField,NO,NO,255,,,
+audit,AuditLog,defense_audit_logs,ip_address,GenericIPAddressField,YES,NO,39,,,
+audit,AuditLog,defense_audit_logs,user_agent,CharField,NO,NO,255,,,
+audit,AuditLog,defense_audit_logs,changes_json,JSONField,NO,NO,,,,
+audit,AuditLog,defense_audit_logs,classification,CharField,NO,NO,30,,,
+audit,AuditLog,defense_audit_logs,sha256_hash,CharField,NO,NO,64,,,Cryptographic tamper-evident hash
